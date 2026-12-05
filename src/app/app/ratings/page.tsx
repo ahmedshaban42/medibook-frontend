@@ -1,0 +1,179 @@
+'use client';
+
+import { useCallback, useMemo, useState } from 'react';
+import { Star } from 'lucide-react';
+import { Alert, EmptyState, ErrorNote, LoadFailure, SkeletonRows } from '@/components/ui/feedback';
+import { Button } from '@/components/ui/button';
+import { Field, Textarea } from '@/components/ui/form';
+import { Avatar, Card, Modal, PageHeader, Stars } from '@/components/ui/surface';
+import { useApi } from '@/lib/useApi';
+import { addRating, listDoctorsForPatient, myAppointments } from '@/lib/endpoints';
+import type { Doctor } from '@/lib/types';
+
+export default function PatientRatingsPage() {
+  const fetcher = useCallback(async () => {
+    const [doctors, appointments] = await Promise.all([
+      listDoctorsForPatient().catch(() => ({ doctors: [] as Doctor[] })),
+      myAppointments(),
+    ]);
+    return { doctors: doctors.doctors ?? [], appointments: appointments.data ?? [] };
+  }, []);
+
+  const { data, error, loading, reload } = useApi(fetcher);
+
+  const visitedDoctorIds = useMemo(
+    () => new Set((data?.appointments ?? []).map((appointment) => appointment.doctor_id)),
+    [data?.appointments],
+  );
+
+  const doctors = data?.doctors ?? [];
+  const mine = doctors.filter((doctor) => visitedDoctorIds.has(doctor.id));
+  const others = doctors.filter((doctor) => !visitedDoctorIds.has(doctor.id));
+
+  const [target, setTarget] = useState<Doctor | null>(null);
+  const [score, setScore] = useState(5);
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<unknown>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [ratedIds, setRatedIds] = useState<number[]>([]);
+
+  const submit = async () => {
+    if (!target) return;
+    setBusy(true);
+    setFormError(null);
+    try {
+      await addRating(target.id, score, comment.trim());
+      setRatedIds((ids) => [...ids, target.id]);
+      setNotice(`Thanks — your rating for Dr. ${target.doctorName} was saved.`);
+      setTarget(null);
+      setComment('');
+      setScore(5);
+      reload();
+    } catch (err) {
+      setFormError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const renderDoctor = (doctor: Doctor) => {
+    const rated = ratedIds.includes(doctor.id);
+    return (
+      <div key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar src={doctor.profileImage} name={doctor.doctorName} size={40} />
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold text-ink">Dr. {doctor.doctorName}</p>
+            <p className="truncate text-[12px] text-slate-500">{doctor.specialization}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <Stars value={doctor.averageRating} />
+          <Button
+            size="sm"
+            variant={rated ? 'secondary' : 'primary'}
+            disabled={rated}
+            onClick={() => {
+              setTarget(doctor);
+              setFormError(null);
+              setScore(5);
+              setComment('');
+            }}
+            icon={<Star className="h-3.5 w-3.5" />}
+          >
+            {rated ? 'Rated' : 'Rate'}
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div>
+      <PageHeader
+        eyebrow="Ratings"
+        title="Rate your doctors"
+        description="One rating per doctor, from 1 to 5, with an optional comment. Ratings are public on the doctor's profile."
+      />
+
+      {notice ? (
+        <Alert tone="success" className="mb-4">
+          {notice}
+        </Alert>
+      ) : null}
+
+      {loading ? (
+        <SkeletonRows rows={3} />
+      ) : error ? (
+        <LoadFailure error={error} onRetry={reload} />
+      ) : doctors.length === 0 ? (
+        <EmptyState icon={<Star className="h-5 w-5" />} title="No doctors to rate yet" description="The directory is empty right now." />
+      ) : (
+        <div className="space-y-6">
+          <Card className="p-5">
+            <h2 className="text-[15px] font-semibold">Doctors you have seen</h2>
+            <p className="mt-0.5 text-[13px] text-slate-500">Based on the appointments in your account.</p>
+            <div className="mt-4 space-y-2">
+              {mine.length === 0 ? <p className="text-[13px] text-slate-500">You have not booked a visit yet.</p> : mine.map(renderDoctor)}
+            </div>
+          </Card>
+
+          {others.length ? (
+            <Card className="p-5">
+              <h2 className="text-[15px] font-semibold">Everyone else</h2>
+              <p className="mt-0.5 text-[13px] text-slate-500">You can rate any doctor on MediBook.</p>
+              <div className="mt-4 space-y-2">{others.map(renderDoctor)}</div>
+            </Card>
+          ) : null}
+        </div>
+      )}
+
+      <Modal
+        open={Boolean(target)}
+        onClose={() => setTarget(null)}
+        title={target ? `Rate Dr. ${target.doctorName}` : 'Rate a doctor'}
+        description="Your rating updates the doctor's average immediately."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setTarget(null)}>
+              Cancel
+            </Button>
+            <Button onClick={submit} loading={busy}>
+              Submit rating
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4">
+          <Field label="Score">
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setScore(value)}
+                  className="rounded-lg p-1 transition hover:scale-105"
+                  aria-label={`${value} stars`}
+                >
+                  <Star className={`h-7 w-7 ${value <= score ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                </button>
+              ))}
+              <span className="ml-2 text-[13px] font-semibold text-slate-600">{score} / 5</span>
+            </div>
+          </Field>
+          <Field label="Comment (optional)" htmlFor="comment">
+            <Textarea
+              id="comment"
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+              placeholder="How was the visit?"
+              maxLength={500}
+            />
+          </Field>
+          <ErrorNote error={formError} />
+        </div>
+      </Modal>
+    </div>
+  );
+}
