@@ -83,7 +83,7 @@ export default function RegisterPage() {
           <Field label="Full name" htmlFor="patientName">
             <Input id="patientName" required value={form.patientName} onChange={set('patientName')} placeholder="Ahmed Shaban" />
           </Field>
-          <Field label="Email" htmlFor="email" hint="The API currently accepts .com addresses only.">
+          <Field label="Email" htmlFor="email">
             <Input id="email" type="email" required value={form.email} onChange={set('email')} placeholder="you@example.com" />
           </Field>
           <Field label="Date of birth" htmlFor="DOB">
