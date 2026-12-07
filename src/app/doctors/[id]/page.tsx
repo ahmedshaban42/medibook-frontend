@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, CalendarPlus, Mail, Phone, Star } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Phone, Star } from 'lucide-react';
 import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { Avatar, Card, PageHeader, Stars } from '@/components/ui/surface';
@@ -92,15 +92,8 @@ export default function PublicDoctorProfilePage() {
                       {doctor.gender ? <span className="capitalize">{doctor.gender}</span> : null}
                     </div>
 
-                    <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Email</dt>
-                        <dd className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-slate-700">
-                          <Mail className="h-3.5 w-3.5 text-slate-400" />
-                          {doctor.email}
-                        </dd>
-                      </div>
-                      {doctor.phone ? (
+                    {doctor.phone ? (
+                      <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                         <div>
                           <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Phone</dt>
                           <dd className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-slate-700">
@@ -108,8 +101,8 @@ export default function PublicDoctorProfilePage() {
                             {doctor.phone}
                           </dd>
                         </div>
-                      ) : null}
-                    </dl>
+                      </dl>
+                    ) : null}
                   </div>
                 </Card>
 
