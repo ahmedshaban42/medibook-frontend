@@ -57,6 +57,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const next = buildSession(role, email, name ?? '', result);
     writeSession(next);
     setSession(next);
+
+    // الـ login مش بيرجع الاسم، فبنجيبه من البروفايل. لو الطلب فشل، الدخول بيكمل بالاسم من الإيميل.
+    try {
+      const realName =
+        role === 'patient'
+          ? (await api.patientProfile()).patient.patientName
+          : role === 'doctor'
+            ? (await api.doctorProfile()).doctor.doctorName
+            : (await api.adminProfile()).admin.adminName;
+      if (realName) {
+        const withName = { ...next, name: realName };
+        writeSession(withName);
+        setSession(withName);
+        return withName;
+      }
+    } catch {
+      /* البروفايل مش متاح، نسيب الاسم اللي اتطلع من الإيميل */
+    }
     return next;
   }, []);
 
