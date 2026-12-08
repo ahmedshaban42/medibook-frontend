@@ -36,7 +36,10 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-slate-100 py-4">
-        <p className="shell text-[12px] text-slate-400">MediBook · demo project. Not a substitute for professional medical advice.</p>
+      <p className="shell text-[12px] text-slate-400">
+        MediBook · demo project for portfolio purposes only. Please do not enter real medical or personal data. Not a
+        substitute for professional medical advice.
+      </p>
       </div>
     </footer>
   );

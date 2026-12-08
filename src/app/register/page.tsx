@@ -78,6 +78,9 @@ export default function RegisterPage() {
         </>
       }
     >
+      <Alert tone="warning" className="mb-4" title="Demo project">
+        This is a portfolio demo. Please do not enter real medical or personal data.
+      </Alert>
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Full name" htmlFor="patientName">
