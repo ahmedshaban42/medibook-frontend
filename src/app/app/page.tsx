@@ -36,13 +36,14 @@ export default function PatientDashboard() {
   const records = data?.records ?? [];
 
   const nextAppointment = useMemo(() => {
-    const active = appointments.filter((item) => item.appointmentStatus !== 'canceld');
+    const active = appointments.filter(
+      (item) => item.appointmentStatus === 'pending' || item.appointmentStatus === 'confirmed',
+    );
     const now = Date.now();
     const upcoming = active
       .filter((item) => new Date(item.dateTime).getTime() >= now)
       .sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
-    if (upcoming.length > 0) return upcoming[0];
-    return active.slice().sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime())[0] ?? null;
+    return upcoming[0] ?? null;
   }, [appointments]);
 
   const pendingCount = appointments.filter((item) => item.appointmentStatus === 'pending').length;
@@ -133,9 +134,9 @@ export default function PatientDashboard() {
                 </div>
               ) : (
                 <div className="px-5 py-10 text-center">
-                  <p className="text-[14px] font-semibold text-ink">No appointments yet</p>
+                  <p className="text-[14px] font-semibold text-ink">No upcoming appointment</p>
                   <p className="mx-auto mt-1 max-w-sm text-[13px] text-slate-500">
-                    Pick a doctor from the directory and request a slot. The clinic confirms it before it becomes final.
+                    Your past visits are under All appointments. Pick a doctor from the directory to request a new slot.
                   </p>
                   <Link href="/app/doctors" className="btn-primary btn-sm mt-4">
                     Find a doctor
