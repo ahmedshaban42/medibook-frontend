@@ -33,6 +33,7 @@ export default function PatientProfilePage() {
   const [detailsNotice, setDetailsNotice] = useState<string | null>(null);
 
   const [newEmail, setNewEmail] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState<unknown>(null);
   const [emailNotice, setEmailNotice] = useState<string | null>(null);
@@ -94,7 +95,8 @@ export default function PatientProfilePage() {
     setEmailError(null);
     setEmailNotice(null);
     try {
-      await updatePatientProfile({ newemail: newEmail.trim() });
+      await updatePatientProfile({ newemail: newEmail.trim(), currentPassword: emailPassword });
+      setEmailPassword('');
       setEmailNotice('Confirmation code sent. Enter it to activate the new address.');
     } catch (err) {
       setEmailError(err);
@@ -318,6 +320,16 @@ export default function PatientProfilePage() {
                 value={newEmail}
                 onChange={(event) => setNewEmail(event.target.value)}
                 placeholder="new@example.com"
+                required
+              />
+            </Field>
+            <Field label="Your current password" htmlFor="currentPassword" hint="Needed to confirm it is really you.">
+              <Input
+                id="currentPassword"
+                type="password"
+                value={emailPassword}
+                onChange={(event) => setEmailPassword(event.target.value)}
+                autoComplete="current-password"
                 required
               />
             </Field>

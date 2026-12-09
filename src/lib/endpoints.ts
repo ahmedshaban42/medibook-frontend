@@ -146,6 +146,8 @@ export function patientProfile() {
 export function updatePatientProfile(payload: {
   patientName?: string;
   newemail?: string;
+  /** Required by the API when newemail is present. */
+  currentPassword?: string;
   phone?: string;
   DOB?: string;
   bloodtype?: BloodType;
@@ -219,9 +221,7 @@ export function deleteProfilePicture(scope: 'patient' | 'admin') {
 export function deleteCoverPicture(scope: 'patient' | 'admin') {
   const base = scope === 'patient' ? '/user' : '/admin';
   return apiRequest<{ message: string }>(`${base}/delete-cover-picture-cloud`, { method: 'DELETE', auth: true });
-}
-
-/* ---------------------------------------------------------------- admin */
+}/* ---------------------------------------------------------------- admin */
 
 export interface CreateDoctorPayload {
   doctorName: string;
