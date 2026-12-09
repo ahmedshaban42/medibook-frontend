@@ -165,7 +165,9 @@ export default function AdminAppointmentsPage() {
                     </td>
                     <td>
                       <div className="flex justify-end gap-2">
-                        {appointment.appointmentStatus === 'confirmed' ? (
+                        {appointment.appointmentStatus === 'completed' ? (
+                          <span className="text-[12px] text-slate-400">Completed</span>
+                        ) : appointment.appointmentStatus === 'confirmed' ? (
                           <span className="text-[12px] text-slate-400">Already confirmed</span>
                         ) : (
                           <Button
@@ -177,7 +179,7 @@ export default function AdminAppointmentsPage() {
                             Confirm
                           </Button>
                         )}
-                        {appointment.appointmentStatus === 'canceld' ? null : (
+                        {appointment.appointmentStatus === 'pending' || appointment.appointmentStatus === 'confirmed' ? (
                           <Button
                             size="sm"
                             variant="ghost"
@@ -187,7 +189,7 @@ export default function AdminAppointmentsPage() {
                           >
                             Cancel
                           </Button>
-                        )}
+                        ) : null}
                       </div>
                     </td>
                   </tr>
