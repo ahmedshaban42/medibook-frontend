@@ -7,16 +7,21 @@ import { Button } from '@/components/ui/button';
 import { Field, Textarea } from '@/components/ui/form';
 import { Avatar, Card, Modal, PageHeader, Stars } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
-import { addRating, listDoctorsForPatient, myAppointments } from '@/lib/endpoints';
+import { addRating, listDoctorsForPatient, myAppointments, myRatings } from '@/lib/endpoints';
 import type { Doctor } from '@/lib/types';
 
 export default function PatientRatingsPage() {
   const fetcher = useCallback(async () => {
-    const [doctors, appointments] = await Promise.all([
+    const [doctors, appointments, ratings] = await Promise.all([
       listDoctorsForPatient().catch(() => ({ doctors: [] as Doctor[] })),
       myAppointments(),
+      myRatings().catch(() => ({ message: '', ratings: [] })),
     ]);
-    return { doctors: doctors.doctors ?? [], appointments: appointments.data ?? [] };
+    return {
+      doctors: doctors.doctors ?? [],
+      appointments: appointments.data ?? [],
+      ratings: ratings.ratings ?? [],
+    };
   }, []);
 
   const { data, error, loading, reload } = useApi(fetcher);
@@ -36,7 +41,13 @@ export default function PatientRatingsPage() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [ratedIds, setRatedIds] = useState<number[]>([]);
+  const [justRated, setJustRated] = useState<number[]>([]);
+
+  const ratedIds = useMemo(() => {
+    const ids = new Set<number>((data?.ratings ?? []).map((item) => item.doctor_id));
+    justRated.forEach((id) => ids.add(id));
+    return ids;
+  }, [data?.ratings, justRated]);
 
   const submit = async () => {
     if (!target) return;
@@ -44,7 +55,7 @@ export default function PatientRatingsPage() {
     setFormError(null);
     try {
       await addRating(target.id, score, comment.trim());
-      setRatedIds((ids) => [...ids, target.id]);
+      setJustRated((ids) => [...ids, target.id]);
       setNotice(`Thanks — your rating for Dr. ${target.doctorName} was saved.`);
       setTarget(null);
       setComment('');
@@ -58,7 +69,7 @@ export default function PatientRatingsPage() {
   };
 
   const renderDoctor = (doctor: Doctor) => {
-    const rated = ratedIds.includes(doctor.id);
+    const rated = ratedIds.has(doctor.id);
     return (
       <div key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -177,3 +188,4 @@ export default function PatientRatingsPage() {
     </div>
   );
 }
+

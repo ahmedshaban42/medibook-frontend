@@ -373,6 +373,15 @@ export function addRating(doctorId: number | string, rating: number, comment: st
   });
 }
 
+
+/** GET /Rating/my-ratings (patient) — the ratings this patient already made. */
+export function myRatings() {
+  return apiRequest<{
+    message: string;
+    ratings: { id: number; doctor_id: number; rating: number; comment: string | null }[];
+  }>('/Rating/my-ratings', { auth: true });
+}
+
 /** GET /Rating/get-all-rating-doctor/:doctorid (public) — 400 when the doctor has no ratings. */
 export function doctorRatings(doctorId: number | string) {
   return apiRequest<{ message: string; rating: Rating[] }>(`/Rating/get-all-rating-doctor/${doctorId}`);
