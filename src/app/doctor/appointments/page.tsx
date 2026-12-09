@@ -11,7 +11,13 @@ import { Card, PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { completeAppointment, doctorDayAppointments, doctorMedicalRecords } from '@/lib/endpoints';
 import { formatDateTime, formatTime, toDateInputValue } from '@/lib/format';
-
+function prettyFileName(name: string): string {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+}
 export default function DoctorAppointmentsPage() {
   const [date, setDate] = useState(toDateInputValue(new Date()));
   const [notice, setNotice] = useState<string | null>(null);
@@ -141,7 +147,7 @@ export default function DoctorAppointmentsPage() {
                               rel="noreferrer"
                               className="flex items-center justify-between gap-2 rounded-lg bg-surface px-3 py-2 text-[12px] ring-1 ring-slate-200 transition hover:ring-brand-300"
                             >
-                              <span className="truncate">{file.fileName}</span>
+                              <span className="truncate">{prettyFileName(file.fileName)}</span>
                               <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">{file.fileType}</span>
                             </a>
                           </li>
