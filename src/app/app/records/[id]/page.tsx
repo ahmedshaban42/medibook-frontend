@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCallback } from 'react';
-import { ArrowLeft, CalendarDays, FlaskConical, Mail, Pill, Stethoscope, UserRound } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { ArrowLeft, CalendarDays, Download, FlaskConical, Mail, Pill, Stethoscope, UserRound } from 'lucide-react';
 import { LoadFailure, SkeletonRows } from '@/components/ui/feedback';
+import { Button } from '@/components/ui/button';
 import { Card, PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
-import { patientMedicalRecord } from '@/lib/endpoints';
+import { patientMedicalRecord, prescriptionPdf } from '@/lib/endpoints';
+import { errorText } from '@/lib/api';
 import { asList, formatDateTime } from '@/lib/format';
 
 export default function PatientRecordDetailPage() {
@@ -17,6 +19,30 @@ export default function PatientRecordDetailPage() {
   const { data, error, loading, reload } = useApi(fetcher, [id]);
 
   const record = data?.data;
+
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+
+  const download = async () => {
+    if (!record) return;
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const blob = await prescriptionPdf(record.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `prescription-${record.appointmentData?.id ?? record.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setDownloadError(errorText(err));
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   if (loading) return <SkeletonRows rows={4} />;
   if (error) return <LoadFailure error={error} onRetry={reload} />;
@@ -114,8 +140,14 @@ export default function PatientRecordDetailPage() {
         </Card>
 
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-surface px-4 py-3 text-[12px] text-slate-500">
-          <Mail className="h-3.5 w-3.5" />
-          The prescription PDF for this record was emailed to you when the doctor saved it.
+          <Button variant="secondary" size="sm" loading={downloading} onClick={download} icon={<Download className="h-3.5 w-3.5" />}>
+            Download prescription
+          </Button>
+          {downloadError ? <span className="text-rose-600">{downloadError}</span> : null}
+          <span className="inline-flex items-center gap-1.5">
+            <Mail className="h-3.5 w-3.5" />
+            Also emailed to you when the doctor saved it.
+          </span>
           {record.patientData?.patientName ? (
             <span className="inline-flex items-center gap-1.5">
               <UserRound className="h-3.5 w-3.5" />

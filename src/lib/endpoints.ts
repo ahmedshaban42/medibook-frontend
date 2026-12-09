@@ -2,7 +2,8 @@
  * One function per backend route. Paths, methods, auth requirements and payloads
  * follow the Express routers in src/Modules/**\/*.controller.js exactly.
  */
-import { apiRequest } from './api';
+import { ApiError, API_BASE, apiRequest } from './api';
+import { getAccessToken } from './session';
 import type {
   AdminProfile,
   Appointment,
@@ -339,6 +340,26 @@ export function patientMedicalRecord(id: number | string) {
 /** GET /MedicalHistory/patient-All-medical-history (patient) */
 export function patientMedicalRecords() {
   return apiRequest<{ message: string; data: MedicalRecord[] }>('/MedicalHistory/patient-All-medical-history', { auth: true });
+}
+
+/** GET /MedicalHistory/prescription-pdf/:id (patient) — the same PDF that was emailed. */
+export async function prescriptionPdf(recordId: number | string): Promise<Blob> {
+  const token = getAccessToken();
+  const response = await fetch(`${API_BASE}/MedicalHistory/prescription-pdf/${recordId}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    let message = 'Could not build the prescription PDF';
+    try {
+      const payload = (await response.json()) as { message?: string };
+      if (payload?.message) message = payload.message;
+    } catch {
+      /* the body was not JSON */
+    }
+    throw new ApiError(message, response.status);
+  }
+  return response.blob();
 }
 
 /** GET /MedicalHistory/admin-medical-history (admin) — 404 when the filter matches nothing. */
