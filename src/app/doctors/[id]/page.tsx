@@ -150,7 +150,7 @@ export default function PublicDoctorProfilePage() {
                   </Link>
                 </Card>
                 <Alert tone="info" title="How booking works">
-                  Pick a slot between 8 AM and 8 PM on a future date. A doctor can take at most five appointments a day and never two within 30
+                  Pick a slot between 8 AM and 7:30 PM on a future date. A doctor can take at most five appointments a day and never two within 30
                   minutes.
                 </Alert>
               </div>

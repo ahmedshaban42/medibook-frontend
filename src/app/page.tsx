@@ -24,7 +24,7 @@ const features = [
   {
     icon: <CalendarCheck2 className="h-5 w-5" />,
     title: 'Conflict-free scheduling',
-    body: 'A doctor never gets two appointments within 30 minutes, and no more than five in a day. Bookings are limited to 8 AM – 8 PM.',
+    body: 'A doctor never gets two appointments within 30 minutes, and no more than five in a day. Bookings are limited to 8 AM – 7:30 PM.',
   },
   {
     icon: <Video className="h-5 w-5" />,
@@ -107,7 +107,7 @@ export default function LandingPage() {
               </div>
               <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-200 pt-6">
                 {[
-                  ['8 AM – 8 PM', 'booking window'],
+                  ['8 AM – 7:30 PM', 'booking window'],
                   ['30 min', 'minimum gap'],
                   ['5 / day', 'per doctor'],
                 ].map(([value, label]) => (
@@ -206,7 +206,7 @@ export default function LandingPage() {
             </div>
             <ol className="mt-10 grid gap-4 md:grid-cols-3">
               {[
-                ['Request a time', 'Pick a doctor, a date and a slot between 8 AM and 8 PM. Your request lands as pending.'],
+                ['Request a time', 'Pick a doctor, a date and a slot between 8 AM and 7:30 PM. Your request lands as pending.'],
                 ['The clinic confirms', 'An admin reviews the request and confirms it, or cancels with a reason. You get an email either way.'],
                 ['Visit and keep the record', 'Show up or join the Zoom call. The doctor writes the record and the prescription arrives by email.'],
               ].map(([title, body], index) => (

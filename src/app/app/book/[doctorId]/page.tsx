@@ -162,7 +162,7 @@ export default function BookAppointmentPage() {
                   onChange={(event) => setDate(event.target.value)}
                 />
               </Field>
-              <Field label="Time" htmlFor="time" hint="Slots run 8:00 AM to 8:00 PM, every 30 minutes.">
+              <Field label="Time" htmlFor="time" hint="Slots run 8:00 AM to 7:30 PM, every 30 minutes.">
                 <Select id="time" value={time} onChange={(event) => setTime(event.target.value)}>
                   {SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
