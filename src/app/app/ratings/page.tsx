@@ -26,14 +26,15 @@ export default function PatientRatingsPage() {
 
   const { data, error, loading, reload } = useApi(fetcher);
 
-  const visitedDoctorIds = useMemo(
-    () => new Set((data?.appointments ?? []).map((appointment) => appointment.doctor_id)),
-    [data?.appointments],
+  const now = Date.now();
+  const eligibleDoctorIds = new Set(
+    (data?.appointments ?? [])
+      .filter(({ appointmentStatus, dateTime }) =>
+        appointmentStatus === 'completed' ||
+        (appointmentStatus === 'confirmed' && Date.parse(dateTime) < now),
+      )
+      .map(({ doctor_id }) => doctor_id),
   );
-
-  const doctors = data?.doctors ?? [];
-  const mine = doctors.filter((doctor) => visitedDoctorIds.has(doctor.id));
-  const others = doctors.filter((doctor) => !visitedDoctorIds.has(doctor.id));
 
   const [target, setTarget] = useState<Doctor | null>(null);
   const [score, setScore] = useState(5);
@@ -49,8 +50,11 @@ export default function PatientRatingsPage() {
     [data?.ratings],
   );
 
+  const doctors = data?.doctors ?? [];
+  const available = doctors.filter((doctor) => eligibleDoctorIds.has(doctor.id) || ratingsByDoctor.has(doctor.id));
+
   const submit = async () => {
-    if (!target) return;
+    if (!target || !eligibleDoctorIds.has(target.id)) return;
     setBusy(true);
     setFormError(null);
     setNotice(null);
@@ -101,25 +105,27 @@ export default function PatientRatingsPage() {
         </div>
         <div className="flex items-center gap-3">
           <Stars value={doctor.averageRating} />
-          <Button
-            size="sm"
-            variant={rated ? 'secondary' : 'primary'}
-            disabled={busy}
-            onClick={() => {
-              if (ratingId !== undefined) {
-                setRemoveTarget({ doctor, ratingId });
-                setRemoveError(null);
-                return;
-              }
-              setTarget(doctor);
-              setFormError(null);
-              setScore(5);
-              setComment('');
-            }}
-            icon={<Star className="h-3.5 w-3.5" />}
-          >
-            {rated ? 'Remove rating' : 'Rate'}
-          </Button>
+          {rated || eligibleDoctorIds.has(doctor.id) ? (
+            <Button
+              size="sm"
+              variant={rated ? 'secondary' : 'primary'}
+              disabled={busy}
+              onClick={() => {
+                if (ratingId !== undefined) {
+                  setRemoveTarget({ doctor, ratingId });
+                  setRemoveError(null);
+                  return;
+                }
+                setTarget(doctor);
+                setFormError(null);
+                setScore(5);
+                setComment('');
+              }}
+              icon={<Star className="h-3.5 w-3.5" />}
+            >
+              {rated ? 'Remove rating' : 'Rate'}
+            </Button>
+          ) : null}
         </div>
         {myComment ? (
           <div className="min-w-0 basis-full border-t border-slate-100 pt-2">
@@ -138,7 +144,7 @@ export default function PatientRatingsPage() {
       <PageHeader
         eyebrow="Ratings"
         title="Rate your doctors"
-        description="One rating per doctor, from 1 to 5, with an optional comment. Ratings are public on the doctor's profile."
+        description="Rate a doctor after a completed visit or once the scheduled time of a confirmed appointment has passed. Ratings are public on the doctor's profile."
       />
 
       {notice ? (
@@ -151,26 +157,17 @@ export default function PatientRatingsPage() {
         <SkeletonRows rows={3} />
       ) : error ? (
         <LoadFailure error={error} onRetry={reload} />
-      ) : doctors.length === 0 ? (
-        <EmptyState icon={<Star className="h-5 w-5" />} title="No doctors to rate yet" description="The directory is empty right now." />
+      ) : available.length === 0 ? (
+        <EmptyState
+          icon={<Star className="h-5 w-5" />}
+          title="No doctors to rate yet"
+          description="Doctors will appear here when you can rate them. Pending and cancelled appointments do not qualify."
+        />
       ) : (
-        <div className="space-y-6">
-          <Card className="p-5">
-            <h2 className="text-[15px] font-semibold">Doctors you have seen</h2>
-            <p className="mt-0.5 text-[13px] text-slate-500">Based on the appointments in your account.</p>
-            <div className="mt-4 space-y-2">
-              {mine.length === 0 ? <p className="text-[13px] text-slate-500">You have not booked a visit yet.</p> : mine.map(renderDoctor)}
-            </div>
-          </Card>
-
-          {others.length ? (
-            <Card className="p-5">
-              <h2 className="text-[15px] font-semibold">Everyone else</h2>
-              <p className="mt-0.5 text-[13px] text-slate-500">You can rate any doctor on MediBook.</p>
-              <div className="mt-4 space-y-2">{others.map(renderDoctor)}</div>
-            </Card>
-          ) : null}
-        </div>
+        <Card className="p-5">
+          <h2 className="text-[15px] font-semibold">Doctors you can rate and your existing ratings</h2>
+          <div className="mt-4 space-y-2">{available.map(renderDoctor)}</div>
+        </Card>
       )}
 
       <Modal
