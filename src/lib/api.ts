@@ -20,8 +20,8 @@ export class ApiError extends Error {
 
 /** The backend answers 400 (not 401) for a missing or blacklisted token. */
 const SESSION_PATTERNS = [
-  'plasse enter access token',
-  'plasse login frist',
+  'please enter access token',
+  'please login first',
   'jwt expired',
   'jwt malformed',
   'invalid token',
