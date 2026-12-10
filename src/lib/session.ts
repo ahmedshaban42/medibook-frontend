@@ -1,6 +1,7 @@
 import type { Role, TokenPayload } from './types';
 
 export const SESSION_KEY = 'medibook.session.v1';
+const ROLE_COOKIE = 'medibook_role';
 
 export interface Session {
   role: Role;
@@ -10,6 +11,13 @@ export interface Session {
   /** Captured at sign-in. The API has no "get my profile" route, so this is the display identity. */
   email: string;
   name: string;
+}
+
+function syncRoleCookie(role: Role | null) {
+  if (typeof document === 'undefined') return;
+  document.cookie = role
+    ? `${ROLE_COOKIE}=${role}; Path=/; Max-Age=604800; SameSite=Lax`
+    : `${ROLE_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
 }
 
 export function decodeToken(token: string): TokenPayload | null {
@@ -37,6 +45,7 @@ export function readSession(): Session | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Session;
     if (!parsed?.accessToken || !parsed?.role) return null;
+    syncRoleCookie(parsed.role);
     return parsed;
   } catch {
     return null;
@@ -47,9 +56,12 @@ export function writeSession(session: Session | null) {
   if (typeof window === 'undefined') return;
   if (!session) {
     window.localStorage.removeItem(SESSION_KEY);
+    syncRoleCookie(null);
+    window.dispatchEvent(new Event('medibook:session'));
     return;
   }
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  syncRoleCookie(session.role);
   window.dispatchEvent(new Event('medibook:session'));
 }
 
