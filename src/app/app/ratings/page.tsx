@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Textarea } from '@/components/ui/form';
 import { Avatar, Card, Modal, PageHeader, Stars } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
-import { addRating, listDoctorsForPatient, myAppointments, myRatings } from '@/lib/endpoints';
+import { addRating, deleteRating, listDoctorsForPatient, myAppointments, myRatings } from '@/lib/endpoints';
 import type { Doctor } from '@/lib/types';
 
 export default function PatientRatingsPage() {
@@ -15,7 +15,7 @@ export default function PatientRatingsPage() {
     const [doctors, appointments, ratings] = await Promise.all([
       listDoctorsForPatient().catch(() => ({ doctors: [] as Doctor[] })),
       myAppointments(),
-      myRatings().catch(() => ({ message: '', ratings: [] })),
+      myRatings(),
     ]);
     return {
       doctors: doctors.doctors ?? [],
@@ -41,21 +41,21 @@ export default function PatientRatingsPage() {
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<unknown>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [justRated, setJustRated] = useState<number[]>([]);
+  const [removeTarget, setRemoveTarget] = useState<{ doctor: Doctor; ratingId: number } | null>(null);
+  const [removeError, setRemoveError] = useState<unknown>(null);
 
-  const ratedIds = useMemo(() => {
-    const ids = new Set<number>((data?.ratings ?? []).map((item) => item.doctor_id));
-    justRated.forEach((id) => ids.add(id));
-    return ids;
-  }, [data?.ratings, justRated]);
+  const ratingsByDoctor = useMemo(
+    () => new Map((data?.ratings ?? []).map((item) => [item.doctor_id, item.id])),
+    [data?.ratings],
+  );
 
   const submit = async () => {
     if (!target) return;
     setBusy(true);
     setFormError(null);
+    setNotice(null);
     try {
       await addRating(target.id, score, comment.trim());
-      setJustRated((ids) => [...ids, target.id]);
       setNotice(`Thanks — your rating for Dr. ${target.doctorName} was saved.`);
       setTarget(null);
       setComment('');
@@ -68,8 +68,26 @@ export default function PatientRatingsPage() {
     }
   };
 
+  const remove = async () => {
+    if (!removeTarget || busy) return;
+    setBusy(true);
+    setRemoveError(null);
+    setNotice(null);
+    try {
+      await deleteRating(removeTarget.ratingId);
+      setNotice(`Your rating for Dr. ${removeTarget.doctor.doctorName} was removed.`);
+      setRemoveTarget(null);
+      reload();
+    } catch (err) {
+      setRemoveError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const renderDoctor = (doctor: Doctor) => {
-    const rated = ratedIds.has(doctor.id);
+    const ratingId = ratingsByDoctor.get(doctor.id);
+    const rated = ratingId !== undefined;
     return (
       <div key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -84,8 +102,13 @@ export default function PatientRatingsPage() {
           <Button
             size="sm"
             variant={rated ? 'secondary' : 'primary'}
-            disabled={rated}
+            disabled={busy}
             onClick={() => {
+              if (ratingId !== undefined) {
+                setRemoveTarget({ doctor, ratingId });
+                setRemoveError(null);
+                return;
+              }
               setTarget(doctor);
               setFormError(null);
               setScore(5);
@@ -93,7 +116,7 @@ export default function PatientRatingsPage() {
             }}
             icon={<Star className="h-3.5 w-3.5" />}
           >
-            {rated ? 'Rated' : 'Rate'}
+            {rated ? 'Remove rating' : 'Rate'}
           </Button>
         </div>
       </div>
@@ -139,6 +162,25 @@ export default function PatientRatingsPage() {
           ) : null}
         </div>
       )}
+
+      <Modal
+        open={Boolean(removeTarget)}
+        onClose={() => { if (!busy) setRemoveTarget(null); }}
+        title={removeTarget ? `Remove your rating for Dr. ${removeTarget.doctor.doctorName}?` : 'Remove rating'}
+        description="Your rating and comment will no longer appear on the doctor's profile."
+        footer={
+          <>
+            <Button variant="secondary" disabled={busy} onClick={() => setRemoveTarget(null)}>
+              Keep rating
+            </Button>
+            <Button variant="danger" onClick={remove} loading={busy}>
+              Remove rating
+            </Button>
+          </>
+        }
+      >
+        <ErrorNote error={removeError} />
+      </Modal>
 
       <Modal
         open={Boolean(target)}
