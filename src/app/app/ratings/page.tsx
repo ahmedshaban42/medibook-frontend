@@ -45,7 +45,7 @@ export default function PatientRatingsPage() {
   const [removeError, setRemoveError] = useState<unknown>(null);
 
   const ratingsByDoctor = useMemo(
-    () => new Map((data?.ratings ?? []).map((item) => [item.doctor_id, item.id])),
+    () => new Map((data?.ratings ?? []).map((item) => [item.doctor_id, item])),
     [data?.ratings],
   );
 
@@ -86,7 +86,9 @@ export default function PatientRatingsPage() {
   };
 
   const renderDoctor = (doctor: Doctor) => {
-    const ratingId = ratingsByDoctor.get(doctor.id);
+    const myRating = ratingsByDoctor.get(doctor.id);
+    const ratingId = myRating?.id;
+    const myComment = myRating?.comment?.trim();
     const rated = ratingId !== undefined;
     return (
       <div key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 px-4 py-3">
@@ -119,6 +121,14 @@ export default function PatientRatingsPage() {
             {rated ? 'Remove rating' : 'Rate'}
           </Button>
         </div>
+        {myComment ? (
+          <div className="min-w-0 basis-full border-t border-slate-100 pt-2">
+            <p className="text-[12px] font-medium text-slate-500">Your comment</p>
+            <p dir="auto" className="mt-0.5 whitespace-pre-wrap break-words text-left text-[13px] leading-relaxed text-slate-600 [unicode-bidi:plaintext]">
+              {myComment}
+            </p>
+          </div>
+        ) : null}
       </div>
     );
   };
@@ -230,4 +240,3 @@ export default function PatientRatingsPage() {
     </div>
   );
 }
-
