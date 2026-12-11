@@ -107,7 +107,7 @@ export default function AdminDoctorsPage() {
               <Field label="Full name" htmlFor="doctorName">
                 <Input id="doctorName" required value={form.doctorName} onChange={set('doctorName')} placeholder="Salma Mansour" />
               </Field>
-              <Field label="Email" htmlFor="email" hint=".com addresses only.">
+              <Field label="Email" htmlFor="email" hint="Any valid email address.">
                 <Input id="email" type="email" required value={form.email} onChange={set('email')} placeholder="doctor@example.com" />
               </Field>
               <Field label="Temporary password" htmlFor="password" hint="8+ chars, upper and lower case, a number, one of @ $ ! % *">

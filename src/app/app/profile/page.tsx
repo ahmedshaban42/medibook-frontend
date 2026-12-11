@@ -313,7 +313,7 @@ export default function PatientProfilePage() {
             Changing the email puts the account back into the unverified state until you confirm the new address with the code we send.
           </p>
           <form onSubmit={changeEmail} className="mt-4 space-y-4">
-            <Field label="New email" htmlFor="newemail" hint="The API accepts .com addresses only.">
+            <Field label="New email" htmlFor="newemail" hint="Any valid email address.">
               <Input
                 id="newemail"
                 type="email"
