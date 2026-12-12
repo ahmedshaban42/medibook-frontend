@@ -9,6 +9,8 @@ import { useAuth } from '@/lib/auth';
 import { ROLE_HOME } from '@/lib/session';
 import { Brand } from './brand';
 import { ThemeSwitcher } from './theme-switcher';
+import { LanguageSwitcher } from './language-switcher';
+import { useT } from '@/i18n';
 
 const links = [
   { href: '/doctors', label: 'Find a doctor' },
@@ -17,6 +19,7 @@ const links = [
 ];
 
 export function SiteHeader() {
+  const t = useT();
   const pathname = usePathname();
   const { session, ready } = useAuth();
   const [open, setOpen] = useState(false);
@@ -38,26 +41,21 @@ export function SiteHeader() {
                   pathname === link.href && 'text-ink',
                 )}
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
           </nav>
         </div>
 
         <div className="hidden items-center gap-2 md:flex">
+          <LanguageSwitcher />
           <ThemeSwitcher compact />
           {ready && session ? (
-            <Link href={ROLE_HOME[session.role]} className="btn-primary btn-sm">
-              Go to dashboard
-            </Link>
+            <Link href={ROLE_HOME[session.role]} className="btn-primary btn-sm">{t('Go to dashboard')}</Link>
           ) : (
             <>
-              <Link href="/login" className="btn-ghost btn-sm">
-                Sign in
-              </Link>
-              <Link href="/register" className="btn-primary btn-sm">
-                Create account
-              </Link>
+              <Link href="/login" className="btn-ghost btn-sm">{t('Sign in')}</Link>
+              <Link href="/register" className="btn-primary btn-sm">{t('Create account')}</Link>
             </>
           )}
         </div>
@@ -66,7 +64,7 @@ export function SiteHeader() {
           type="button"
           className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden"
           onClick={() => setOpen((value) => !value)}
-          aria-label="Toggle navigation"
+          aria-label={t('Toggle navigation')}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -77,23 +75,18 @@ export function SiteHeader() {
           <div className="shell flex flex-col gap-1 py-3">
             {links.map((link) => (
               <Link key={link.href} href={link.href} className="nav-link">
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
+            <LanguageSwitcher className="mt-2 w-full" />
             <ThemeSwitcher className="mt-2 w-full" />
             <div className="mt-2 flex gap-2">
               {ready && session ? (
-                <Link href={ROLE_HOME[session.role]} className="btn-primary w-full">
-                  Go to dashboard
-                </Link>
+                <Link href={ROLE_HOME[session.role]} className="btn-primary w-full">{t('Go to dashboard')}</Link>
               ) : (
                 <>
-                  <Link href="/login" className="btn-secondary flex-1">
-                    Sign in
-                  </Link>
-                  <Link href="/register" className="btn-primary flex-1">
-                    Sign up
-                  </Link>
+                  <Link href="/login" className="btn-secondary flex-1">{t('Sign in')}</Link>
+                  <Link href="/register" className="btn-primary flex-1">{t('Sign up')}</Link>
                 </>
               )}
             </div>

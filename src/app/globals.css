@@ -207,3 +207,58 @@
     background-size: 22px 22px;
   }
 }
+
+/* ---- Arabic / RTL ------------------------------------------------------ */
+/* Arabic has no letter spacing and reads from the right, so undo the Latin-only
+   rules instead of duplicating every utility class in every component. */
+[dir='rtl'] body {
+  font-family: var(--font-arabic), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', Arial, sans-serif;
+}
+
+[dir='rtl'] [class*='tracking-'] {
+  letter-spacing: 0;
+}
+
+[dir='rtl'] .data-table {
+  text-align: right;
+}
+
+/* Physical utilities used in the app, flipped for RTL. */
+[dir='rtl'] .ml-auto { margin-left: 0; margin-right: auto; }
+[dir='rtl'] .mr-auto { margin-right: 0; margin-left: auto; }
+[dir='rtl'] .ml-2 { margin-left: 0; margin-right: 0.5rem; }
+[dir='rtl'] .mr-3 { margin-right: 0; margin-left: 0.75rem; }
+[dir='rtl'] .pl-9 { padding-left: 0; padding-right: 2.25rem; }
+[dir='rtl'] .pr-9 { padding-right: 0; padding-left: 2.25rem; }
+[dir='rtl'] .pr-10 { padding-right: 0; padding-left: 2.5rem; }
+[dir='rtl'] .left-0 { left: auto; right: 0; }
+[dir='rtl'] .left-3 { left: auto; right: 0.75rem; }
+[dir='rtl'] .right-2 { right: auto; left: 0.5rem; }
+[dir='rtl'] .-left-24 { left: auto; right: -6rem; }
+[dir='rtl'] .-right-20 { right: auto; left: -5rem; }
+[dir='rtl'] .-right-16 { right: auto; left: -4rem; }
+[dir='rtl'] .-right-32 { right: auto; left: -8rem; }
+[dir='rtl'] .border-r { border-right-width: 0; border-left-width: 1px; }
+[dir='rtl'] .border-l { border-left-width: 0; border-right-width: 1px; }
+[dir='rtl'] .text-left { text-align: right; }
+[dir='rtl'] .text-right { text-align: left; }
+
+/* Any space-x-* row reads the other way round. */
+[dir='rtl'] [class*='space-x-'] { --tw-space-x-reverse: 1; }
+
+/* Icons that point forward/back flip with the text direction. */
+[dir='rtl'] .rtl-flip { transform: scaleX(-1); }
+
+/* Values that must stay left-to-right inside an Arabic form. */
+[dir='rtl'] input[type='email'],
+[dir='rtl'] input[type='tel'],
+[dir='rtl'] input[type='url'],
+[dir='rtl'] input[type='date'],
+[dir='rtl'] input[type='time'] {
+  direction: ltr;
+  text-align: left;
+}
+
+@media (min-width: 1024px) {
+  [dir='rtl'] .lg\:pl-64 { padding-left: 0; padding-right: 16rem; }
+}

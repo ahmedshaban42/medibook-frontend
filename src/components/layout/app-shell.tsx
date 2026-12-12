@@ -24,6 +24,8 @@ import { ROLE_LABEL } from '@/lib/session';
 import type { Role } from '@/lib/types';
 import { Brand } from './brand';
 import { ThemeSwitcher } from './theme-switcher';
+import { LanguageSwitcher } from './language-switcher';
+import { useT } from '@/i18n';
 
 const NAV: Record<Role, Array<{ href: string; label: string; icon: ReactNode; exact?: boolean }>> = {
   patient: [
@@ -57,6 +59,7 @@ function isActive(pathname: string, href: string, exact?: boolean) {
 }
 
 export function AppShell({ role, children }: { role: Role; children: ReactNode }) {
+  const t = useT();
   const pathname = usePathname();
   const router = useRouter();
   const { session, logout } = useAuth();
@@ -74,7 +77,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
           type="button"
           className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 lg:hidden"
           onClick={() => setOpen(false)}
-          aria-label="Close menu"
+          aria-label={t('Close menu')}
         >
           <X className="h-4 w-4" />
         </button>
@@ -82,8 +85,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
 
       <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[12px] font-semibold text-slate-600 ring-1 ring-slate-200/70">
         <ShieldCheck className="h-3.5 w-3.5 text-brand-600" />
-        {ROLE_LABEL[role]} workspace
-      </div>
+        {t('{role} workspace', { role: t(ROLE_LABEL[role]) })}</div>
 
       <nav className="flex flex-1 flex-col gap-1">
         {items.map((item) => (
@@ -93,15 +95,16 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
             className={cn('nav-link', isActive(pathname, item.href, item.exact) && 'nav-link-active')}
           >
             {item.icon}
-            {item.label}
+            {t(item.label)}
           </Link>
         ))}
       </nav>
 
       <div className="space-y-3 border-t border-slate-100 pt-4">
+        <LanguageSwitcher className="w-full" />
         <ThemeSwitcher className="w-full" />
         <div className="px-1">
-          <p className="truncate text-[13px] font-semibold text-ink">{session?.name || 'Signed in'}</p>
+          <p className="truncate text-[13px] font-semibold text-ink">{session?.name || t('Signed in')}</p>
           <p className="truncate text-[12px] text-slate-500">{session?.email}</p>
         </div>
         <button
@@ -112,9 +115,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
           }}
           className="nav-link w-full text-rose-600 hover:bg-rose-50 hover:text-rose-700"
         >
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
+          <LogOut className="h-4 w-4" />{t('Sign out')}</button>
       </div>
     </div>
   );
@@ -136,13 +137,14 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
             type="button"
             className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
             onClick={() => setOpen(true)}
-            aria-label="Open menu"
+            aria-label={t('Open menu')}
           >
             <Menu className="h-5 w-5" />
           </button>
           <Brand compact />
-          <span className="text-sm font-semibold text-slate-700">{ROLE_LABEL[role]}</span>
-          <ThemeSwitcher compact className="ml-auto" />
+          <span className="text-sm font-semibold text-slate-700">{t(ROLE_LABEL[role])}</span>
+          <LanguageSwitcher className="ml-auto" />
+          <ThemeSwitcher compact />
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
       </div>

@@ -9,8 +9,10 @@ import { Avatar, Card, Modal, PageHeader, Stars } from '@/components/ui/surface'
 import { useApi } from '@/lib/useApi';
 import { addRating, deleteRating, listDoctorsForPatient, myAppointments, myRatings } from '@/lib/endpoints';
 import type { Doctor } from '@/lib/types';
+import { useT } from '@/i18n';
 
 export default function PatientRatingsPage() {
+  const t = useT();
   const fetcher = useCallback(async () => {
     const [doctors, appointments, ratings] = await Promise.all([
       listDoctorsForPatient().catch(() => ({ doctors: [] as Doctor[] })),
@@ -60,7 +62,7 @@ export default function PatientRatingsPage() {
     setNotice(null);
     try {
       await addRating(target.id, score, comment.trim());
-      setNotice(`Thanks — your rating for Dr. ${target.doctorName} was saved.`);
+      setNotice(t('Thanks — your rating for Dr. {name} was saved.', { name: target.doctorName }));
       setTarget(null);
       setComment('');
       setScore(5);
@@ -79,7 +81,7 @@ export default function PatientRatingsPage() {
     setNotice(null);
     try {
       await deleteRating(removeTarget.ratingId);
-      setNotice(`Your rating for Dr. ${removeTarget.doctor.doctorName} was removed.`);
+      setNotice(t('Your rating for Dr. {name} was removed.', { name: removeTarget.doctor.doctorName }));
       setRemoveTarget(null);
       reload();
     } catch (err) {
@@ -99,8 +101,8 @@ export default function PatientRatingsPage() {
         <div className="flex min-w-0 items-center gap-3">
           <Avatar src={doctor.profileImage} name={doctor.doctorName} size={40} />
           <div className="min-w-0">
-            <p className="truncate text-[13px] font-semibold text-ink">Dr. {doctor.doctorName}</p>
-            <p className="truncate text-[12px] text-slate-500">{doctor.specialization}</p>
+            <p className="truncate text-[13px] font-semibold text-ink">{t('Dr. {name}', { name: doctor.doctorName })}</p>
+            <p className="truncate text-[12px] text-slate-500">{t(doctor.specialization)}</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -123,13 +125,13 @@ export default function PatientRatingsPage() {
               }}
               icon={<Star className="h-3.5 w-3.5" />}
             >
-              {rated ? 'Remove rating' : 'Rate'}
+              {rated ? t('Remove rating') : t('Rate')}
             </Button>
           ) : null}
         </div>
         {myComment ? (
           <div className="min-w-0 basis-full border-t border-slate-100 pt-2">
-            <p className="text-[12px] font-medium text-slate-500">Your comment</p>
+            <p className="text-[12px] font-medium text-slate-500">{t('Your comment')}</p>
             <p dir="auto" className="mt-0.5 whitespace-pre-wrap break-words text-left text-[13px] leading-relaxed text-slate-600 [unicode-bidi:plaintext]">
               {myComment}
             </p>
@@ -142,9 +144,9 @@ export default function PatientRatingsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Ratings"
-        title="Rate your doctors"
-        description="Rate a doctor after a completed visit or once the scheduled time of a confirmed appointment has passed. Ratings are public on the doctor's profile."
+        eyebrow={t('Ratings')}
+        title={t('Rate your doctors')}
+        description={t("Rate a doctor after a completed visit or once the scheduled time of a confirmed appointment has passed. Ratings are public on the doctor's profile.")}
       />
 
       {notice ? (
@@ -160,12 +162,12 @@ export default function PatientRatingsPage() {
       ) : available.length === 0 ? (
         <EmptyState
           icon={<Star className="h-5 w-5" />}
-          title="No doctors to rate yet"
-          description="Doctors will appear here when you can rate them. Pending and cancelled appointments do not qualify."
+          title={t('No doctors to rate yet')}
+          description={t('Doctors will appear here when you can rate them. Pending and cancelled appointments do not qualify.')}
         />
       ) : (
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold">Doctors you can rate and your existing ratings</h2>
+          <h2 className="text-[15px] font-semibold">{t('Doctors you can rate and your existing ratings')}</h2>
           <div className="mt-4 space-y-2">{available.map(renderDoctor)}</div>
         </Card>
       )}
@@ -173,16 +175,12 @@ export default function PatientRatingsPage() {
       <Modal
         open={Boolean(removeTarget)}
         onClose={() => { if (!busy) setRemoveTarget(null); }}
-        title={removeTarget ? `Remove your rating for Dr. ${removeTarget.doctor.doctorName}?` : 'Remove rating'}
-        description="Your rating and comment will no longer appear on the doctor's profile."
+        title={removeTarget ? t('Remove your rating for Dr. {name}?', { name: removeTarget.doctor.doctorName }) : t('Remove rating')}
+        description={t("Your rating and comment will no longer appear on the doctor's profile.")}
         footer={
           <>
-            <Button variant="secondary" disabled={busy} onClick={() => setRemoveTarget(null)}>
-              Keep rating
-            </Button>
-            <Button variant="danger" onClick={remove} loading={busy}>
-              Remove rating
-            </Button>
+            <Button variant="secondary" disabled={busy} onClick={() => setRemoveTarget(null)}>{t('Keep rating')}</Button>
+            <Button variant="danger" onClick={remove} loading={busy}>{t('Remove rating')}</Button>
           </>
         }
       >
@@ -192,21 +190,17 @@ export default function PatientRatingsPage() {
       <Modal
         open={Boolean(target)}
         onClose={() => setTarget(null)}
-        title={target ? `Rate Dr. ${target.doctorName}` : 'Rate a doctor'}
-        description="Your rating updates the doctor's average immediately."
+        title={target ? t('Rate Dr. {name}', { name: target.doctorName }) : t('Rate a doctor')}
+        description={t("Your rating updates the doctor's average immediately.")}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setTarget(null)}>
-              Cancel
-            </Button>
-            <Button onClick={submit} loading={busy}>
-              Submit rating
-            </Button>
+            <Button variant="secondary" onClick={() => setTarget(null)}>{t('Cancel')}</Button>
+            <Button onClick={submit} loading={busy}>{t('Submit rating')}</Button>
           </>
         }
       >
         <div className="space-y-4">
-          <Field label="Score">
+          <Field label={t('Score')}>
             <div className="flex items-center gap-1.5">
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
@@ -214,7 +208,7 @@ export default function PatientRatingsPage() {
                   type="button"
                   onClick={() => setScore(value)}
                   className="rounded-lg p-1 transition hover:scale-105"
-                  aria-label={`${value} stars`}
+                  aria-label={t('{n} stars', { n: value })}
                 >
                   <Star className={`h-7 w-7 ${value <= score ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
                 </button>
@@ -222,12 +216,12 @@ export default function PatientRatingsPage() {
               <span className="ml-2 text-[13px] font-semibold text-slate-600">{score} / 5</span>
             </div>
           </Field>
-          <Field label="Comment (optional)" htmlFor="comment">
+          <Field label={t('Comment (optional)')} htmlFor="comment">
             <Textarea
               id="comment"
               value={comment}
               onChange={(event) => setComment(event.target.value)}
-              placeholder="How was the visit?"
+              placeholder={t('How was the visit?')}
               maxLength={500}
             />
           </Field>

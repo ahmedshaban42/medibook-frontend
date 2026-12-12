@@ -8,8 +8,10 @@ import { Input, Select } from '@/components/ui/form';
 import { PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { listDoctorsForPatient } from '@/lib/endpoints';
+import { useT } from '@/i18n';
 
 export default function PatientDoctorsPage() {
+  const t = useT();
   const fetcher = useCallback(() => listDoctorsForPatient(), []);
   const { data, error, loading, reload } = useApi(fetcher);
   const [query, setQuery] = useState('');
@@ -35,9 +37,9 @@ export default function PatientDoctorsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Directory"
-        title="Find a doctor"
-        description="Choose a specialist and request an appointment. Requests stay pending until the clinic confirms them."
+        eyebrow={t('Directory')}
+        title={t('Find a doctor')}
+        description={t('Choose a specialist and request an appointment. Requests stay pending until the clinic confirms them.')}
       />
 
       <div className="card mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
@@ -46,16 +48,16 @@ export default function PatientDoctorsPage() {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by name or specialty"
+            placeholder={t('Search by name or specialty')}
             className="pl-9"
-            aria-label="Search doctors"
+            aria-label={t('Search doctors')}
           />
         </div>
-        <Select value={specialty} onChange={(event) => setSpecialty(event.target.value)} aria-label="Filter by specialty" className="sm:w-64">
-          <option value="all">All specialties</option>
+        <Select value={specialty} onChange={(event) => setSpecialty(event.target.value)} aria-label={t('Filter by specialty')} className="sm:w-64">
+          <option value="all">{t('All specialties')}</option>
           {specialties.map((item) => (
             <option key={item} value={item}>
-              {item}
+              {t(item)}
             </option>
           ))}
         </Select>
@@ -68,11 +70,11 @@ export default function PatientDoctorsPage() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={<Stethoscope className="h-5 w-5" />}
-          title={doctors.length === 0 ? 'No doctors available' : 'No doctor matches that search'}
+          title={doctors.length === 0 ? t('No doctors available') : t('No doctor matches that search')}
           description={
             doctors.length === 0
-              ? 'An administrator has not added any doctor accounts yet. Try again later.'
-              : 'Try a different name, or clear the specialty filter.'
+              ? t('An administrator has not added any doctor accounts yet. Try again later.')
+              : t('Try a different name, or clear the specialty filter.')
           }
         />
       ) : (
@@ -82,7 +84,7 @@ export default function PatientDoctorsPage() {
               key={doctor.id}
               doctor={doctor}
               actionHref={`/app/book/${doctor.id}`}
-              actionLabel="Request appointment"
+              actionLabel={t('Request appointment')}
             />
           ))}
         </div>

@@ -11,8 +11,10 @@ import { Card, PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { createMedicalRecord, doctorMedicalRecords } from '@/lib/endpoints';
 import { formatDateTime, linesToList } from '@/lib/format';
+import { useT } from '@/i18n';
 
 export default function NewMedicalRecordPage() {
+  const t = useT();
   const params = useParams<{ appointmentId: string }>();
   const router = useRouter();
   const appointmentId = Number(params?.appointmentId);
@@ -52,13 +54,10 @@ export default function NewMedicalRecordPage() {
     return (
       <div className="mx-auto max-w-2xl">
         <Card className="p-6">
-          <h1 className="text-lg font-bold text-ink">This appointment already has a record</h1>
-          <p className="mt-1 text-[13px] text-slate-600">
-            The API keeps one record per appointment. Open the existing one to correct it.
-          </p>
+          <h1 className="text-lg font-bold text-ink">{t('This appointment already has a record')}</h1>
+          <p className="mt-1 text-[13px] text-slate-600">{t('The API keeps one record per appointment. Open the existing one to correct it.')}</p>
           <Link href={`/doctor/records/${existing.id}`} className="btn-primary mt-5">
-            <FileText className="h-4 w-4" />
-            Open record #{existing.id}
+            <FileText className="h-4 w-4" />{t('Open record #{id}', { id: existing.id })}
           </Link>
         </Card>
       </div>
@@ -71,43 +70,41 @@ export default function NewMedicalRecordPage() {
         href="/doctor/appointments"
         className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-brand-700"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to the schedule
-      </Link>
+        <ArrowLeft className="rtl-flip h-3.5 w-3.5" />{t('Back to the schedule')}</Link>
 
       <PageHeader
-        eyebrow={`Appointment #APT-${appointmentId}`}
-        title="Write the medical record"
-        description="Saving this renders a prescription PDF and emails it to the patient."
+        eyebrow={t('Appointment #APT-{id}', { id: appointmentId })}
+        title={t('Write the medical record')}
+        description={t('Saving this renders a prescription PDF and emails it to the patient.')}
       />
 
       <Card className="p-6">
         <form onSubmit={submit} className="space-y-4">
-          <Field label="Diagnosis" htmlFor="diagnosis" hint="Shown as the record title on the patient's history.">
+          <Field label={t('Diagnosis')} htmlFor="diagnosis" hint={t("Shown as the record title on the patient's history.")}>
             <Input
               id="diagnosis"
               required
               value={form.diagnosis}
               onChange={(event) => setForm((current) => ({ ...current, diagnosis: event.target.value }))}
-              placeholder="Acute sinusitis"
+              placeholder={t('Acute sinusitis')}
             />
           </Field>
 
-          <Field label="Notes" htmlFor="notes">
+          <Field label={t('Notes')} htmlFor="notes">
             <Textarea
               id="notes"
               required
               value={form.notes}
               onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))}
-              placeholder="Symptoms, findings, advice given…"
+              placeholder={t('Symptoms, findings, advice given…')}
               className="min-h-[120px]"
             />
           </Field>
 
           <Field
-            label="Medications"
+            label={t('Medications')}
             htmlFor="medications"
-            hint="One per line. The API stores a list and prints it on the prescription."
+            hint={t('One per line. The API stores a list and prints it on the prescription.')}
           >
             <Textarea
               id="medications"
@@ -117,7 +114,7 @@ export default function NewMedicalRecordPage() {
             />
           </Field>
 
-          <Field label="Requested tests" htmlFor="tests" hint="One per line.">
+          <Field label={t('Requested tests')} htmlFor="tests" hint={t('One per line.')}>
             <Textarea
               id="tests"
               value={form.requestedTests}
@@ -128,13 +125,9 @@ export default function NewMedicalRecordPage() {
 
           <ErrorNote error={formError} />
 
-          <Alert tone="info">
-            The record is final once saved: the patient receives the PDF immediately. You can still correct the fields afterwards.
-          </Alert>
+          <Alert tone="info">{t('The record is final once saved: the patient receives the PDF immediately. You can still correct the fields afterwards.')}</Alert>
 
-          <Button type="submit" loading={busy} icon={<Send className="h-4 w-4" />}>
-            Save record and email the prescription
-          </Button>
+          <Button type="submit" loading={busy} icon={<Send className="h-4 w-4" />}>{t('Save record and email the prescription')}</Button>
         </form>
       </Card>
     </div>

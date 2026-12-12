@@ -8,8 +8,10 @@ import { Card, PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { allRatings, deleteRating } from '@/lib/endpoints';
 import type { Rating } from '@/lib/types';
+import { useT } from '@/i18n';
 
 export default function AdminRatingsPage() {
+  const t = useT();
   const fetcher = useCallback(() => allRatings(), []);
   const { data, error, loading, reload } = useApi(fetcher);
   const ratings = data?.rating ?? [];
@@ -22,7 +24,7 @@ export default function AdminRatingsPage() {
     const map = new Map<number, { name: string; ratings: Rating[] }>();
     for (const rating of ratings) {
       const doctorId = rating.doctorData?.id ?? 0;
-      const name = rating.doctorData?.doctorName ? `Dr. ${rating.doctorData.doctorName}` : 'Doctor';
+      const name = rating.doctorData?.doctorName ? t('Dr. {name}', { name: rating.doctorData.doctorName }) : t('Doctor');
       const entry = map.get(doctorId) ?? { name, ratings: [] };
       entry.ratings.push(rating);
       map.set(doctorId, entry);
@@ -43,7 +45,7 @@ export default function AdminRatingsPage() {
     setNotice(null);
     try {
       await deleteRating(rating.id);
-      setNotice(`Rating #${rating.id} deleted. The doctor's average was recalculated.`);
+      setNotice(t("Rating #{id} deleted. The doctor's average was recalculated.", { id: rating.id }));
       reload();
     } catch (err) {
       setActionError(err);
@@ -55,9 +57,9 @@ export default function AdminRatingsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Feedback"
-        title="Ratings"
-        description="Every rating patients have left, grouped by doctor. Deleting one recalculates the doctor's average immediately."
+        eyebrow={t('Feedback')}
+        title={t('Ratings')}
+        description={t("Every rating patients have left, grouped by doctor. Deleting one recalculates the doctor's average immediately.")}
       />
 
       {notice ? (
@@ -76,7 +78,7 @@ export default function AdminRatingsPage() {
       ) : error ? (
         <LoadFailure error={error} onRetry={reload} />
       ) : ratings.length === 0 ? (
-        <EmptyState icon={<Star className="h-5 w-5" />} title="No ratings yet" description="Patient reviews appear here once they rate a visit." />
+        <EmptyState icon={<Star className="h-5 w-5" />} title={t('No ratings yet')} description={t('Patient reviews appear here once they rate a visit.')} />
       ) : (
         <div className="space-y-8">
           {groups.map((group) => (
@@ -94,10 +96,9 @@ export default function AdminRatingsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-semibold text-ink">
-                          {rating.patientData?.patientName ?? 'Patient'}
+                          {rating.patientData?.patientName ?? t('Patient')}
                         </p>
-                        <p className="truncate text-[12px] text-slate-500">
-                          Rating <span className="font-mono">#{rating.id}</span>
+                        <p className="truncate text-[12px] text-slate-500">{t('Rating')} <span className="font-mono">#{rating.id}</span>
                         </p>
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-[12px] font-semibold text-amber-700 ring-1 ring-amber-200">
@@ -114,9 +115,7 @@ export default function AdminRatingsPage() {
                         loading={busyId === rating.id}
                         onClick={() => remove(rating)}
                         icon={<Trash2 className="h-3.5 w-3.5" />}
-                      >
-                        Delete
-                      </Button>
+                      >{t('Delete')}</Button>
                     </div>
                   </Card>
                 ))}

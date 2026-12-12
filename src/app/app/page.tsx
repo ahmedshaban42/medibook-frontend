@@ -11,8 +11,10 @@ import { listDoctorsForPatient, myAppointments, patientMedicalRecords } from '@/
 import { useAuth } from '@/lib/auth';
 import { formatCompactDateTime } from '@/lib/format';
 import type { Doctor } from '@/lib/types';
+import { useT } from '@/i18n';
 
 export default function PatientDashboard() {
+  const t = useT();
   const { session } = useAuth();
 
   const fetcher = useCallback(async () => {
@@ -54,14 +56,12 @@ export default function PatientDashboard() {
   return (
     <div>
       <PageHeader
-        eyebrow="Patient dashboard"
-        title={`Hello, ${firstName}`}
-        description="Your appointments, prescriptions and doctor directory in one place."
+        eyebrow={t('Patient dashboard')}
+        title={t('Hello, {name}', { name: firstName })}
+        description={t('Your appointments, prescriptions and doctor directory in one place.')}
         action={
           <Link href="/app/doctors" className="btn-primary">
-            <CalendarPlus className="h-4 w-4" />
-            Book an appointment
-          </Link>
+            <CalendarPlus className="h-4 w-4" />{t('Book an appointment')}</Link>
         }
       />
 
@@ -72,31 +72,29 @@ export default function PatientDashboard() {
       ) : (
         <div className="space-y-6">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Appointments" value={appointments.length} icon={<CalendarDays className="h-4 w-4" />} />
-            <Stat label="Awaiting confirmation" value={pendingCount} icon={<Clock3 className="h-4 w-4" />} />
-            <Stat label="Completed visits" value={completedCount} icon={<ClipboardList className="h-4 w-4" />} />
-            <Stat label="Medical records" value={records.length} icon={<FileText className="h-4 w-4" />} />
+            <Stat label={t('Appointments')} value={appointments.length} icon={<CalendarDays className="h-4 w-4" />} />
+            <Stat label={t('Awaiting confirmation')} value={pendingCount} icon={<Clock3 className="h-4 w-4" />} />
+            <Stat label={t('Completed visits')} value={completedCount} icon={<ClipboardList className="h-4 w-4" />} />
+            <Stat label={t('Medical records')} value={records.length} icon={<FileText className="h-4 w-4" />} />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h2 className="text-[15px] font-semibold">Next appointment</h2>
-                <Link href="/app/appointments" className="text-[13px] font-semibold text-brand-700 hover:underline">
-                  All appointments
-                </Link>
+                <h2 className="text-[15px] font-semibold">{t('Next appointment')}</h2>
+                <Link href="/app/appointments" className="text-[13px] font-semibold text-brand-700 hover:underline">{t('All appointments')}</Link>
               </div>
 
               {nextAppointment ? (
                 <div className="px-5 py-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <Avatar src={nextDoctor?.profileImage} name={nextDoctor?.doctorName ?? 'Doctor'} size={44} />
+                      <Avatar src={nextDoctor?.profileImage} name={nextDoctor?.doctorName ?? t('Doctor')} size={44} />
                       <div>
                         <p className="text-[14px] font-semibold text-ink">
-                          {nextDoctor ? `Dr. ${nextDoctor.doctorName}` : `Doctor #${nextAppointment.doctor_id}`}
+                          {nextDoctor ? t('Dr. {name}', { name: nextDoctor.doctorName }) : t('Doctor #{id}', { id: nextAppointment.doctor_id })}
                         </p>
-                        <p className="text-[12px] text-slate-500">{nextDoctor?.specialization ?? 'Specialty unavailable'}</p>
+                        <p className="text-[12px] text-slate-500">{nextDoctor?.specialization ?? t('Specialty unavailable')}</p>
                       </div>
                     </div>
                     <AppointmentStatusBadge status={nextAppointment.appointmentStatus} />
@@ -104,59 +102,47 @@ export default function PatientDashboard() {
 
                   <dl className="mt-5 grid gap-4 sm:grid-cols-3">
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">When</dt>
+                      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('When')}</dt>
                       <dd className="mt-1 text-[13px] font-medium text-ink">{formatCompactDateTime(nextAppointment.dateTime)}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Type</dt>
+                      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('Type')}</dt>
                       <dd className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink">
                         {nextAppointment.appointmenttype === 'video' ? <Video className="h-3.5 w-3.5 text-brand-600" /> : null}
-                        {nextAppointment.appointmenttype === 'video' ? 'Video visit' : 'In person'}
+                        {nextAppointment.appointmenttype === 'video' ? t('Video visit') : t('In person')}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Reference</dt>
-                      <dd className="mt-1 font-mono text-[12px] text-slate-600">#APT-{nextAppointment.id}</dd>
+                      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('Reference')}</dt>
+                      <dd className="mt-1 font-mono text-[12px] text-slate-600">{t('#APT-{id}', { id: nextAppointment.id })}</dd>
                     </div>
                   </dl>
 
                   <div className="mt-5 flex flex-wrap gap-2">
-                    <Link href="/app/appointments" className="btn-secondary btn-sm">
-                      Manage booking
-                    </Link>
+                    <Link href="/app/appointments" className="btn-secondary btn-sm">{t('Manage booking')}</Link>
                     {nextAppointment.zoomLink ? (
                       <a href={nextAppointment.zoomLink} target="_blank" rel="noreferrer" className="btn-primary btn-sm">
-                        <Video className="h-3.5 w-3.5" />
-                        Join Zoom
-                      </a>
+                        <Video className="h-3.5 w-3.5" />{t('Join Zoom')}</a>
                     ) : null}
                   </div>
                 </div>
               ) : (
                 <div className="px-5 py-10 text-center">
-                  <p className="text-[14px] font-semibold text-ink">No upcoming appointment</p>
-                  <p className="mx-auto mt-1 max-w-sm text-[13px] text-slate-500">
-                    Your past visits are under All appointments. Pick a doctor from the directory to request a new slot.
-                  </p>
-                  <Link href="/app/doctors" className="btn-primary btn-sm mt-4">
-                    Find a doctor
-                  </Link>
+                  <p className="text-[14px] font-semibold text-ink">{t('No upcoming appointment')}</p>
+                  <p className="mx-auto mt-1 max-w-sm text-[13px] text-slate-500">{t('Your past visits are under All appointments. Pick a doctor from the directory to request a new slot.')}</p>
+                  <Link href="/app/doctors" className="btn-primary btn-sm mt-4">{t('Find a doctor')}</Link>
                 </div>
               )}
             </Card>
 
             <Card className="overflow-hidden">
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h2 className="text-[15px] font-semibold">Recent records</h2>
-                <Link href="/app/records" className="text-[13px] font-semibold text-brand-700 hover:underline">
-                  View all
-                </Link>
+                <h2 className="text-[15px] font-semibold">{t('Recent records')}</h2>
+                <Link href="/app/records" className="text-[13px] font-semibold text-brand-700 hover:underline">{t('View all')}</Link>
               </div>
 
               {records.length === 0 ? (
-                <p className="px-5 py-8 text-center text-[13px] text-slate-500">
-                  Prescriptions appear here after a doctor writes them for a confirmed visit.
-                </p>
+                <p className="px-5 py-8 text-center text-[13px] text-slate-500">{t('Prescriptions appear here after a doctor writes them for a confirmed visit.')}</p>
               ) : (
                 <ul className="divide-y divide-slate-100">
                   {records.slice(0, 4).map((record) => (
@@ -166,12 +152,12 @@ export default function PatientDashboard() {
                           <FileText className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-semibold text-ink">{record.diagnosis || 'Visit record'}</p>
+                          <p className="truncate text-[13px] font-semibold text-ink">{record.diagnosis || t('Visit record')}</p>
                           <p className="truncate text-[12px] text-slate-500">
-                            {record.doctorData?.doctorName ? `Dr. ${record.doctorData.doctorName}` : 'Doctor'}
+                            {record.doctorData?.doctorName ? t('Dr. {name}', { name: record.doctorData.doctorName }) : t('Doctor')}
                           </p>
                         </div>
-                        <ArrowRight className="h-4 w-4 shrink-0 text-slate-300" />
+                        <ArrowRight className="rtl-flip h-4 w-4 shrink-0 text-slate-300" />
                       </Link>
                     </li>
                   ))}
@@ -186,13 +172,11 @@ export default function PatientDashboard() {
                 <Stethoscope className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-[14px] font-semibold text-ink">{data?.doctors.length ?? 0} doctors available</p>
-                <p className="text-[12px] text-slate-500">Filter by specialty and request the slot that suits you.</p>
+                <p className="text-[14px] font-semibold text-ink">{t('{n} doctors available', { n: data?.doctors.length ?? 0 })}</p>
+                <p className="text-[12px] text-slate-500">{t('Filter by specialty and request the slot that suits you.')}</p>
               </div>
             </div>
-            <Link href="/app/doctors" className="btn-secondary btn-sm">
-              Browse doctors
-            </Link>
+            <Link href="/app/doctors" className="btn-secondary btn-sm">{t('Browse doctors')}</Link>
           </Card>
         </div>
       )}

@@ -10,8 +10,10 @@ import { Input, Select } from '@/components/ui/form';
 import { PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { listPublicDoctors } from '@/lib/endpoints';
+import { useT } from '@/i18n';
 
 export default function PublicDoctorsPage() {
+  const t = useT();
   const fetcher = useCallback(() => listPublicDoctors(), []);
   const { data, error, loading, reload } = useApi(fetcher);
   const [query, setQuery] = useState('');
@@ -42,9 +44,9 @@ export default function PublicDoctorsPage() {
       <main className="flex-1 bg-page py-10">
         <div className="shell">
           <PageHeader
-            eyebrow="Directory"
-            title="Find a doctor"
-            description="Every doctor on MediBook is registered by clinic staff. Pick a specialty, open a profile, then sign in to request an appointment."
+            eyebrow={t('Directory')}
+            title={t('Find a doctor')}
+            description={t('Every doctor on MediBook is registered by clinic staff. Pick a specialty, open a profile, then sign in to request an appointment.')}
           />
 
           <div className="card mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
@@ -53,21 +55,21 @@ export default function PublicDoctorsPage() {
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by name or specialty"
+                placeholder={t('Search by name or specialty')}
                 className="pl-9"
-                aria-label="Search doctors"
+                aria-label={t('Search doctors')}
               />
             </div>
             <Select
               value={specialty}
               onChange={(event) => setSpecialty(event.target.value)}
-              aria-label="Filter by specialty"
+              aria-label={t('Filter by specialty')}
               className="sm:w-64"
             >
-              <option value="all">All specialties</option>
+              <option value="all">{t('All specialties')}</option>
               {specialties.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {t(item)}
                 </option>
               ))}
             </Select>
@@ -80,17 +82,17 @@ export default function PublicDoctorsPage() {
           ) : filtered.length === 0 ? (
             <EmptyState
               icon={<Stethoscope className="h-5 w-5" />}
-              title={doctors.length === 0 ? 'No doctors yet' : 'No doctor matches that search'}
+              title={doctors.length === 0 ? t('No doctors yet') : t('No doctor matches that search')}
               description={
                 doctors.length === 0
-                  ? 'The clinic has not published any doctor profiles yet. Check back once an administrator adds them.'
-                  : 'Try a different name or clear the specialty filter.'
+                  ? t('The clinic has not published any doctor profiles yet. Check back once an administrator adds them.')
+                  : t('Try a different name or clear the specialty filter.')
               }
             />
           ) : (
             <>
               <p className="mb-4 text-[13px] text-slate-500">
-                {filtered.length} doctor{filtered.length === 1 ? '' : 's'}
+                {t('{n} doctors', { n: filtered.length })}
               </p>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filtered.map((doctor) => (

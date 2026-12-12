@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, Info, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/format';
 import { errorText } from '@/lib/api';
 import { Button } from './button';
+import { useT } from '@/i18n';
 
 type Tone = 'info' | 'success' | 'error' | 'warning';
 
@@ -80,13 +81,12 @@ export function SkeletonRows({ rows = 4, className }: { rows?: number; className
 }
 
 export function LoadFailure({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const t = useT();
   return (
     <div className="space-y-3">
       <ErrorNote error={error} />
       {onRetry ? (
-        <Button variant="secondary" size="sm" onClick={onRetry} icon={<RefreshCw className="h-3.5 w-3.5" />}>
-          Try again
-        </Button>
+        <Button variant="secondary" size="sm" onClick={onRetry} icon={<RefreshCw className="h-3.5 w-3.5" />}>{t('Try again')}</Button>
       ) : null}
     </div>
   );

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { cn } from '@/lib/format';
 import { useTheme, type ThemeChoice } from '@/lib/theme';
+import { useT } from '@/i18n';
 
 const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Light', icon: Sun },
@@ -13,6 +14,7 @@ const OPTIONS: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
 
 /** Three-state theme control: light, dark, or follow the operating system. */
 export function ThemeSwitcher({ compact = false, className }: { compact?: boolean; className?: string }) {
+  const t = useT();
   const { theme, setTheme } = useTheme();
   // The stored choice is only known on the client; render the default until mounted to keep hydration clean.
   const [mounted, setMounted] = useState(false);
@@ -32,11 +34,12 @@ export function ThemeSwitcher({ compact = false, className }: { compact?: boolea
   return (
     <div
       role="radiogroup"
-      aria-label="Colour theme"
+      aria-label={t('Colour theme')}
       className={cn('inline-flex items-center gap-0.5 rounded-xl bg-slate-100 p-0.5 ring-1 ring-slate-200/70', className)}
     >
       {OPTIONS.map(({ value, label, icon: Icon }, index) => {
         const selected = active === value;
+        const title = t('{mode} theme', { mode: t(label) });
         return (
           <button
             key={value}
@@ -46,8 +49,8 @@ export function ThemeSwitcher({ compact = false, className }: { compact?: boolea
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={`${label} theme`}
-            title={`${label} theme`}
+            aria-label={title}
+            title={title}
             tabIndex={selected ? 0 : -1}
             onClick={() => setTheme(value)}
             onKeyDown={(event) => onKeyDown(event, index)}
@@ -58,7 +61,7 @@ export function ThemeSwitcher({ compact = false, className }: { compact?: boolea
             )}
           >
             <Icon className="h-3.5 w-3.5" />
-            {compact ? null : <span>{label}</span>}
+            {compact ? null : <span>{t(label)}</span>}
           </button>
         );
       })}

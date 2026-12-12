@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/form';
 import { ErrorNote } from '@/components/ui/feedback';
 import { forgotPassword } from '@/lib/endpoints';
+import { useT } from '@/i18n';
 
 export default function ForgotPasswordPage() {
+  const t = useT();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -30,25 +32,20 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="Reset your password"
-      subtitle="We send a one-time code to your email address. Enter it on the next screen with your new password."
+      title={t('Reset your password')}
+      subtitle={t('We send a one-time code to your email address. Enter it on the next screen with your new password.')}
       footer={
-        <>
-          Remembered it?{' '}
-          <Link href="/login" className="font-semibold text-brand-700 hover:underline">
-            Back to sign in
-          </Link>
+        <>{t('Remembered it?')}{' '}
+          <Link href="/login" className="font-semibold text-brand-700 hover:underline">{t('Back to sign in')}</Link>
         </>
       }
     >
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Email" htmlFor="email">
-          <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
+        <Field label={t('Email')} htmlFor="email">
+          <Input id="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t('you@example.com')} />
         </Field>
         <ErrorNote error={error} />
-        <Button type="submit" loading={submitting} className="w-full">
-          Send the code
-        </Button>
+        <Button type="submit" loading={submitting} className="w-full">{t('Send the code')}</Button>
       </form>
     </AuthShell>
   );

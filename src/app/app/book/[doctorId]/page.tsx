@@ -13,6 +13,7 @@ import { bookAppointment, listDoctorsForPatient } from '@/lib/endpoints';
 import { addDays, formatDate, localTimeZone, toApiDateTime, toDateInputValue } from '@/lib/format';
 import { BOOKING_CLOSE_HOUR, BOOKING_OPEN_HOUR } from '@/lib/constants';
 import type { AppointmentKind } from '@/lib/types';
+import { useT } from '@/i18n';
 
 const SLOTS: string[] = (() => {
   const slots: string[] = [];
@@ -36,6 +37,7 @@ const ZONES = [
 ];
 
 export default function BookAppointmentPage() {
+  const t = useT();
   const params = useParams<{ doctorId: string }>();
   const doctorId = Number(params?.doctorId);
 
@@ -86,11 +88,9 @@ export default function BookAppointmentPage() {
   if (!doctor) {
     return (
       <Card className="p-8 text-center">
-        <p className="text-[14px] font-semibold text-ink">This doctor is no longer listed</p>
-        <p className="mt-1 text-[13px] text-slate-500">Pick another specialist from the directory.</p>
-        <Link href="/app/doctors" className="btn-primary btn-sm mt-4">
-          Back to doctors
-        </Link>
+        <p className="text-[14px] font-semibold text-ink">{t('This doctor is no longer listed')}</p>
+        <p className="mt-1 text-[13px] text-slate-500">{t('Pick another specialist from the directory.')}</p>
+        <Link href="/app/doctors" className="btn-primary btn-sm mt-4">{t('Back to doctors')}</Link>
       </Card>
     );
   }
@@ -101,38 +101,32 @@ export default function BookAppointmentPage() {
         <Card className="overflow-hidden">
           <div className="bg-brand-700 px-6 py-8 text-center text-white">
             <CheckCircle2 className="mx-auto h-10 w-10" />
-            <h1 className="mt-3 text-xl font-bold">Appointment requested</h1>
-            <p className="mt-1 text-[13px] text-brand-100">The clinic will confirm it shortly. You will get an email either way.</p>
+            <h1 className="mt-3 text-xl font-bold">{t('Appointment requested')}</h1>
+            <p className="mt-1 text-[13px] text-brand-100">{t('The clinic will confirm it shortly. You will get an email either way.')}</p>
           </div>
           <div className="space-y-3 px-6 py-5 text-[13px]">
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Your time</span>
+              <span className="text-slate-500">{t('Your time')}</span>
               <span className="font-semibold text-ink">{result.localTime}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Clinic time</span>
+              <span className="text-slate-500">{t('Clinic time')}</span>
               <span className="font-semibold text-ink">{result.cairoTime}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-500">Doctor</span>
-              <span className="font-semibold text-ink">Dr. {doctor.doctorName}</span>
+              <span className="text-slate-500">{t('Doctor')}</span>
+              <span className="font-semibold text-ink">{t('Dr. {name}', { name: doctor.doctorName })}</span>
             </div>
             {result.zoomLink ? (
               <div className="flex items-center justify-between gap-3">
-                <span className="text-slate-500">Zoom</span>
-                <a href={result.zoomLink} target="_blank" rel="noreferrer" className="truncate font-semibold text-brand-700 hover:underline">
-                  Join link
-                </a>
+                <span className="text-slate-500">{t('Zoom')}</span>
+                <a href={result.zoomLink} target="_blank" rel="noreferrer" className="truncate font-semibold text-brand-700 hover:underline">{t('Join link')}</a>
               </div>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2 border-t border-slate-100 px-6 py-4">
-            <Link href="/app/appointments" className="btn-primary btn-sm">
-              View my appointments
-            </Link>
-            <Link href="/app/doctors" className="btn-secondary btn-sm">
-              Book another
-            </Link>
+            <Link href="/app/appointments" className="btn-primary btn-sm">{t('View my appointments')}</Link>
+            <Link href="/app/doctors" className="btn-secondary btn-sm">{t('Book another')}</Link>
           </div>
         </Card>
       </div>
@@ -142,17 +136,15 @@ export default function BookAppointmentPage() {
   return (
     <div>
       <Link href="/app/doctors" className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-brand-700">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        All doctors
-      </Link>
+        <ArrowLeft className="rtl-flip h-3.5 w-3.5" />{t('All doctors')}</Link>
 
-      <PageHeader eyebrow="New appointment" title={`Book with Dr. ${doctor.doctorName}`} description={doctor.specialization} />
+      <PageHeader eyebrow={t('New appointment')} title={t('Book with Dr. {name}', { name: doctor.doctorName })} description={t(doctor.specialization)} />
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <Card className="p-6">
           <form onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Date" htmlFor="date" hint="Future dates only.">
+              <Field label={t('Date')} htmlFor="date" hint={t('Future dates only.')}>
                 <Input
                   id="date"
                   type="date"
@@ -162,7 +154,7 @@ export default function BookAppointmentPage() {
                   onChange={(event) => setDate(event.target.value)}
                 />
               </Field>
-              <Field label="Time" htmlFor="time" hint="Slots run 8:00 AM to 7:30 PM, every 30 minutes.">
+              <Field label={t('Time')} htmlFor="time" hint={t('Slots run 8:00 AM to 7:30 PM, every 30 minutes.')}>
                 <Select id="time" value={time} onChange={(event) => setTime(event.target.value)}>
                   {SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -173,7 +165,7 @@ export default function BookAppointmentPage() {
               </Field>
             </div>
 
-            <Field label="Your timezone" htmlFor="zone" hint="The clinic stores the appointment in Cairo time; you see it in yours.">
+            <Field label={t('Your timezone')} htmlFor="zone" hint={t('The clinic stores the appointment in Cairo time; you see it in yours.')}>
               <Select id="zone" value={zone} onChange={(event) => setZone(event.target.value)}>
                 {Array.from(new Set([localTimeZone(), ...ZONES])).map((item) => (
                   <option key={item} value={item}>
@@ -184,7 +176,7 @@ export default function BookAppointmentPage() {
             </Field>
 
             <fieldset>
-              <legend className="label">Visit type</legend>
+              <legend className="label">{t('Visit type')}</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {[
                   { value: 'in_person' as AppointmentKind, title: 'In person', body: 'Visit the clinic.', icon: <Clock className="h-4 w-4" /> },
@@ -206,9 +198,9 @@ export default function BookAppointmentPage() {
                     <span>
                       <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
                         {option.icon}
-                        {option.title}
+                        {t(option.title)}
                       </span>
-                      <span className="mt-0.5 block text-[12px] text-slate-500">{option.body}</span>
+                      <span className="mt-0.5 block text-[12px] text-slate-500">{t(option.body)}</span>
                     </span>
                   </label>
                 ))}
@@ -218,9 +210,7 @@ export default function BookAppointmentPage() {
             <ErrorNote error={formError} />
 
             <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-              <Button type="submit" loading={submitting} icon={<CalendarCheck2 className="h-4 w-4" />}>
-                Request appointment
-              </Button>
+              <Button type="submit" loading={submitting} icon={<CalendarCheck2 className="h-4 w-4" />}>{t('Request appointment')}</Button>
               <p className="text-[12px] text-slate-500">
                 {formatDate(date)} · {time} · {zone}
               </p>
@@ -233,27 +223,25 @@ export default function BookAppointmentPage() {
             <div className="flex items-center gap-3">
               <Avatar src={doctor.profileImage} name={doctor.doctorName} size={52} />
               <div>
-                <p className="text-[14px] font-semibold text-ink">Dr. {doctor.doctorName}</p>
-                <p className="text-[12px] text-slate-500">{doctor.specialization}</p>
+                <p className="text-[14px] font-semibold text-ink">{t('Dr. {name}', { name: doctor.doctorName })}</p>
+                <p className="text-[12px] text-slate-500">{t(doctor.specialization)}</p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-slate-500">
               <Stars value={doctor.averageRating} />
-              <span>{doctor.experienceYears} yrs</span>
+              <span>{t('{n} yrs', { n: doctor.experienceYears })}</span>
             </div>
           </Card>
 
-          <Alert tone="info" title="What happens next" >
+          <Alert tone="info" title={t('What happens next')} >
             <ul className="mt-1 space-y-1.5">
-              <li>Your request is saved as pending.</li>
-              <li>An administrator confirms or cancels it.</li>
-              <li>You can reschedule or cancel any time before the visit.</li>
+              <li>{t('Your request is saved as pending.')}</li>
+              <li>{t('An administrator confirms or cancels it.')}</li>
+              <li>{t('You can reschedule or cancel any time before the visit.')}</li>
             </ul>
           </Alert>
 
-          <Alert tone="warning" title="One booking per doctor">
-            The API keeps a single appointment per patient and doctor pair. To move an existing visit, use reschedule instead of booking again.
-          </Alert>
+          <Alert tone="warning" title={t('One booking per doctor')}>{t('The API keeps a single appointment per patient and doctor pair. To move an existing visit, use reschedule instead of booking again.')}</Alert>
         </div>
       </div>
     </div>

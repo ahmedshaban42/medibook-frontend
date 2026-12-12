@@ -12,8 +12,10 @@ import { useApi } from '@/lib/useApi';
 import { doctorRatings, listPublicDoctors } from '@/lib/endpoints';
 import { formatDate } from '@/lib/format';
 import type { Rating } from '@/lib/types';
+import { useT } from '@/i18n';
 
 export default function PublicDoctorProfilePage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const doctorId = Number(params?.id);
 
@@ -37,7 +39,7 @@ export default function PublicDoctorProfilePage() {
         // The API answers 400 "This doctor has no ratings yet" — an empty list, not an error.
         if (!cancelled) {
           setRatings([]);
-          setRatingsNote('No patient has rated this doctor yet.');
+          setRatingsNote(t('No patient has rated this doctor yet.'));
         }
       })
       .finally(() => {
@@ -54,9 +56,7 @@ export default function PublicDoctorProfilePage() {
       <main className="flex-1 bg-page py-10">
         <div className="shell">
           <Link href="/doctors" className="mb-6 inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-brand-700">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            All doctors
-          </Link>
+            <ArrowLeft className="rtl-flip h-3.5 w-3.5" />{t('All doctors')}</Link>
 
           {loading ? (
             <SkeletonRows rows={3} />
@@ -64,12 +64,10 @@ export default function PublicDoctorProfilePage() {
             <LoadFailure error={error} onRetry={reload} />
           ) : !doctor ? (
             <EmptyState
-              title="Doctor not found"
-              description="This profile may have been removed, or the link is out of date."
+              title={t('Doctor not found')}
+              description={t('This profile may have been removed, or the link is out of date.')}
               action={
-                <Link href="/doctors" className="btn-secondary btn-sm">
-                  Back to the directory
-                </Link>
+                <Link href="/doctors" className="btn-secondary btn-sm">{t('Back to the directory')}</Link>
               }
             />
           ) : (
@@ -81,21 +79,21 @@ export default function PublicDoctorProfilePage() {
                     <div className="-mt-9 flex items-end gap-4">
                       <Avatar src={doctor.profileImage} name={doctor.doctorName} size={76} className="ring-4 ring-surface" />
                       <div className="pb-1">
-                        <h1 className="text-xl font-bold text-ink">Dr. {doctor.doctorName}</h1>
-                        <p className="text-[13px] text-slate-500">{doctor.specialization}</p>
+                        <h1 className="text-xl font-bold text-ink">{t('Dr. {name}', { name: doctor.doctorName })}</h1>
+                        <p className="text-[13px] text-slate-500">{t(doctor.specialization)}</p>
                       </div>
                     </div>
 
                     <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-slate-600">
                       <Stars value={doctor.averageRating} />
-                      <span>{doctor.experienceYears} years of experience</span>
+                      <span>{t('{n} years of experience', { n: doctor.experienceYears })}</span>
                       {doctor.gender ? <span className="capitalize">{doctor.gender}</span> : null}
                     </div>
 
                     {doctor.phone ? (
                       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                         <div>
-                          <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Phone</dt>
+                          <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('Phone')}</dt>
                           <dd className="mt-1 inline-flex items-center gap-1.5 text-[13px] text-slate-700">
                             <Phone className="h-3.5 w-3.5 text-slate-400" />
                             {doctor.phone}
@@ -108,14 +106,14 @@ export default function PublicDoctorProfilePage() {
 
                 <Card className="p-6">
                   <div className="flex items-center justify-between">
-                    <h2 className="text-[15px] font-semibold">Patient reviews</h2>
-                    <span className="text-[12px] text-slate-500">{ratings.length} total</span>
+                    <h2 className="text-[15px] font-semibold">{t('Patient reviews')}</h2>
+                    <span className="text-[12px] text-slate-500">{t('{n} total', { n: ratings.length })}</span>
                   </div>
 
                   {ratingsLoading ? (
                     <SkeletonRows rows={2} className="mt-4" />
                   ) : ratings.length === 0 ? (
-                    <p className="mt-4 text-[13px] text-slate-500">{ratingsNote ?? 'No reviews yet.'}</p>
+                    <p className="mt-4 text-[13px] text-slate-500">{ratingsNote ?? t('No reviews yet.')}</p>
                   ) : (
                     <ul className="mt-4 space-y-3">
                       {ratings.map((rating) => (
@@ -125,7 +123,7 @@ export default function PublicDoctorProfilePage() {
                               <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                               {rating.rating} / 5
                             </span>
-                            <span className="text-[12px] text-slate-400">Verified visit</span>
+                            <span className="text-[12px] text-slate-400">{t('Verified visit')}</span>
                           </div>
                           {rating.comment ? <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{rating.comment}</p> : null}
                         </li>
@@ -137,22 +135,13 @@ export default function PublicDoctorProfilePage() {
 
               <div className="space-y-4">
                 <Card className="p-6">
-                  <h2 className="text-[15px] font-semibold">Book with Dr. {doctor.doctorName}</h2>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">
-                    Sign in as a patient to request an appointment. Requests are reviewed by the clinic before they are confirmed.
-                  </p>
+                  <h2 className="text-[15px] font-semibold">{t('Book with Dr. {name}', { name: doctor.doctorName })}</h2>
+                  <p className="mt-1.5 text-[13px] leading-relaxed text-slate-600">{t('Sign in as a patient to request an appointment. Requests are reviewed by the clinic before they are confirmed.')}</p>
                   <Link href={`/login?next=${encodeURIComponent(`/app/book/${doctor.id}`)}`} className="btn-primary mt-5 w-full">
-                    <CalendarPlus className="h-4 w-4" />
-                    Sign in to book
-                  </Link>
-                  <Link href="/register" className="btn-secondary mt-2 w-full">
-                    New here? Create an account
-                  </Link>
+                    <CalendarPlus className="h-4 w-4" />{t('Sign in to book')}</Link>
+                  <Link href="/register" className="btn-secondary mt-2 w-full">{t('New here? Create an account')}</Link>
                 </Card>
-                <Alert tone="info" title="How booking works">
-                  Pick a slot between 8 AM and 7:30 PM on a future date. A doctor can take at most five appointments a day and never two within 30
-                  minutes.
-                </Alert>
+                <Alert tone="info" title={t('How booking works')}>{t('Pick a slot between 8 AM and 7:30 PM on a future date. A doctor can take at most five appointments a day and never two within 30 minutes.')}</Alert>
               </div>
             </div>
           )}

@@ -12,6 +12,7 @@ import { useAuth } from '@/lib/auth';
 import { ROLE_HOME } from '@/lib/session';
 import { cn } from '@/lib/format';
 import type { Role } from '@/lib/types';
+import { useT } from '@/i18n';
 
 const ROLES: Array<{ value: Role; label: string; icon: React.ReactNode; hint: string }> = [
   { value: 'patient', label: 'Patient', icon: <UserRound className="h-4 w-4" />, hint: 'Email and password you signed up with.' },
@@ -20,6 +21,7 @@ const ROLES: Array<{ value: Role; label: string; icon: React.ReactNode; hint: st
 ];
 
 function LoginForm() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, session, ready } = useAuth();
@@ -56,21 +58,16 @@ function LoginForm() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to your MediBook workspace."
+      title={t('Welcome back')}
+      subtitle={t('Sign in to your MediBook workspace.')}
       footer={
-        <>
-          New patient?{' '}
-          <Link href="/register" className="font-semibold text-brand-700 hover:underline">
-            Create an account
-          </Link>
+        <>{t('New patient?')}{' '}
+          <Link href="/register" className="font-semibold text-brand-700 hover:underline">{t('Create an account')}</Link>
         </>
       }
     >
       {expired ? (
-        <Alert tone="warning" className="mb-5" title="Your session ended">
-          Sign in again to continue where you left off.
-        </Alert>
+        <Alert tone="warning" className="mb-5" title={t('Your session ended')}>{t('Sign in again to continue where you left off.')}</Alert>
       ) : null}
 
       <div className="mb-6 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
@@ -85,15 +82,15 @@ function LoginForm() {
             )}
           >
             {item.icon}
-            {item.label}
+            {t(item.label)}
           </button>
         ))}
       </div>
 
-      <p className="mb-5 text-[12px] text-slate-500">{ROLES.find((item) => item.value === role)?.hint}</p>
+      <p className="mb-5 text-[12px] text-slate-500">{t(ROLES.find((item) => item.value === role)?.hint ?? '')}</p>
 
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Email" htmlFor="email">
+        <Field label={t('Email')} htmlFor="email">
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
@@ -103,13 +100,13 @@ function LoginForm() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
+              placeholder={t('you@example.com')}
               className="pl-9"
             />
           </div>
         </Field>
 
-        <Field label="Password" htmlFor="password">
+        <Field label={t('Password')} htmlFor="password">
           <div className="relative">
             <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
@@ -119,14 +116,14 @@ function LoginForm() {
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Your password"
+              placeholder={t('Your password')}
               className="pl-9 pr-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
               className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:bg-slate-100"
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? t('Hide password') : t('Show password')}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -135,18 +132,12 @@ function LoginForm() {
 
         <ErrorNote error={error} />
 
-        <Button type="submit" loading={submitting} className="w-full">
-          Sign in
-        </Button>
+        <Button type="submit" loading={submitting} className="w-full">{t('Sign in')}</Button>
       </form>
 
       <div className="mt-4 flex items-center justify-between text-[13px]">
-        <Link href="/forgot-password" className="font-medium text-slate-600 hover:text-brand-700">
-          Forgot your password?
-        </Link>
-        <Link href="/doctors" className="font-medium text-slate-600 hover:text-brand-700">
-          Browse doctors
-        </Link>
+        <Link href="/forgot-password" className="font-medium text-slate-600 hover:text-brand-700">{t('Forgot your password?')}</Link>
+        <Link href="/doctors" className="font-medium text-slate-600 hover:text-brand-700">{t('Browse doctors')}</Link>
       </div>
     </AuthShell>
   );

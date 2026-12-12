@@ -10,10 +10,12 @@ import { Avatar, Card, PageHeader } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth';
 import { doctorProfile, updateDoctorPassword, updateDoctorProfile } from '@/lib/endpoints';
 import { useApi } from '@/lib/useApi';
+import { useT } from '@/i18n';
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*])[A-Za-z\d@$!%*]{8,}$/;
 
 export default function DoctorProfilePage() {
+  const t = useT();
   const router = useRouter();
   const { session, updateSession, logout } = useAuth();
 
@@ -55,7 +57,7 @@ export default function DoctorProfilePage() {
         ...(details.experienceYears ? { experienceYears: Number(details.experienceYears) } : {}),
       });
       if (details.doctorName) updateSession({ name: details.doctorName.trim() });
-      setDetailsNotice('Profile saved.');
+      setDetailsNotice(t('Profile saved.'));
     } catch (err) {
       setDetailsError(err);
     } finally {
@@ -68,17 +70,17 @@ export default function DoctorProfilePage() {
     setPasswordError(null);
     setPasswordNotice(null);
     if (!PASSWORD_RULE.test(passwords.newpassword)) {
-      setPasswordError(new Error('Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and one of @ $ ! % *'));
+      setPasswordError(new Error(t('Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and one of @ $ ! % *')));
       return;
     }
     if (passwords.newpassword !== passwords.confirmpassword) {
-      setPasswordError(new Error('The two passwords do not match.'));
+      setPasswordError(new Error(t('The two passwords do not match.')));
       return;
     }
     setPasswordBusy(true);
     try {
       await updateDoctorPassword(passwords);
-      setPasswordNotice('Password updated. This session was revoked, so sign in again.');
+      setPasswordNotice(t('Password updated. This session was revoked, so sign in again.'));
       setTimeout(async () => {
         await logout(false);
         router.replace('/login');
@@ -92,7 +94,7 @@ export default function DoctorProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader eyebrow="Account" title="Doctor profile" description="Patients see this information in the directory." />
+      <PageHeader eyebrow={t('Account')} title={t('Doctor profile')} description={t('Patients see this information in the directory.')} />
 
       <div className="space-y-4">
         <Card className="flex items-center gap-4 p-5">
@@ -104,35 +106,31 @@ export default function DoctorProfilePage() {
         </Card>
 
         {saved.error ? (
-          <Alert tone="warning" title="Could not load your saved details">
-            The form below starts empty and sends only the fields you fill in. Photo uploads are not exposed for doctors by the API.
-          </Alert>
+          <Alert tone="warning" title={t('Could not load your saved details')}>{t('The form below starts empty and sends only the fields you fill in. Photo uploads are not exposed for doctors by the API.')}</Alert>
         ) : null}
 
         <Card className="p-5">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-            <UserRound className="h-4 w-4 text-brand-600" />
-            Professional details
-          </h2>
+            <UserRound className="h-4 w-4 text-brand-600" />{t('Professional details')}</h2>
           <form onSubmit={saveDetails} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Full name" htmlFor="doctorName">
+              <Field label={t('Full name')} htmlFor="doctorName">
                 <Input
                   id="doctorName"
                   value={details.doctorName}
                   onChange={(event) => setDetails((current) => ({ ...current, doctorName: event.target.value }))}
-                  placeholder={session?.name ?? 'Your name'}
+                  placeholder={session?.name ?? t('Your name')}
                 />
               </Field>
-              <Field label="Specialization" htmlFor="specialization">
+              <Field label={t('Specialization')} htmlFor="specialization">
                 <Input
                   id="specialization"
                   value={details.specialization}
                   onChange={(event) => setDetails((current) => ({ ...current, specialization: event.target.value }))}
-                  placeholder="Cardiology"
+                  placeholder={t('Cardiology')}
                 />
               </Field>
-              <Field label="Years of experience" htmlFor="experienceYears">
+              <Field label={t('Years of experience')} htmlFor="experienceYears">
                 <Input
                   id="experienceYears"
                   type="number"
@@ -143,7 +141,7 @@ export default function DoctorProfilePage() {
                   placeholder="12"
                 />
               </Field>
-              <Field label="Phone" htmlFor="phone">
+              <Field label={t('Phone')} htmlFor="phone">
                 <Input
                   id="phone"
                   value={details.phone}
@@ -151,7 +149,7 @@ export default function DoctorProfilePage() {
                   placeholder="01094211506"
                 />
               </Field>
-              <Field label="Date of birth" htmlFor="DOB">
+              <Field label={t('Date of birth')} htmlFor="DOB">
                 <Input
                   id="DOB"
                   type="date"
@@ -162,19 +160,15 @@ export default function DoctorProfilePage() {
             </div>
             {detailsNotice ? <Alert tone="success">{detailsNotice}</Alert> : null}
             <ErrorNote error={detailsError} />
-            <Button type="submit" loading={detailsBusy} icon={<Save className="h-4 w-4" />}>
-              Save changes
-            </Button>
+            <Button type="submit" loading={detailsBusy} icon={<Save className="h-4 w-4" />}>{t('Save changes')}</Button>
           </form>
         </Card>
 
         <Card className="p-5">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-            <KeyRound className="h-4 w-4 text-brand-600" />
-            Password
-          </h2>
+            <KeyRound className="h-4 w-4 text-brand-600" />{t('Password')}</h2>
           <form onSubmit={changePassword} className="mt-4 space-y-4">
-            <Field label="Current password" htmlFor="oldpassword">
+            <Field label={t('Current password')} htmlFor="oldpassword">
               <Input
                 id="oldpassword"
                 type="password"
@@ -185,7 +179,7 @@ export default function DoctorProfilePage() {
               />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="New password" htmlFor="newpassword">
+              <Field label={t('New password')} htmlFor="newpassword">
                 <Input
                   id="newpassword"
                   type="password"
@@ -195,7 +189,7 @@ export default function DoctorProfilePage() {
                   onChange={(event) => setPasswords((current) => ({ ...current, newpassword: event.target.value }))}
                 />
               </Field>
-              <Field label="Confirm new password" htmlFor="confirmpassword">
+              <Field label={t('Confirm new password')} htmlFor="confirmpassword">
                 <Input
                   id="confirmpassword"
                   type="password"
@@ -208,9 +202,7 @@ export default function DoctorProfilePage() {
             </div>
             {passwordNotice ? <Alert tone="success">{passwordNotice}</Alert> : null}
             <ErrorNote error={passwordError} />
-            <Button type="submit" loading={passwordBusy}>
-              Update password
-            </Button>
+            <Button type="submit" loading={passwordBusy}>{t('Update password')}</Button>
           </form>
         </Card>
       </div>

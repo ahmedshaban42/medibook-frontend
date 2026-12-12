@@ -10,10 +10,12 @@ import { useApi } from '@/lib/useApi';
 import { confirmDoctorAccount, createDoctorAccount, listPublicDoctors } from '@/lib/endpoints';
 import { SPECIALIZATIONS } from '@/lib/constants';
 import type { Gender } from '@/lib/types';
+import { useT } from '@/i18n';
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*])[A-Za-z\d@$!%*]{8,}$/;
 
 export default function AdminDoctorsPage() {
+  const t = useT();
   const fetcher = useCallback(() => listPublicDoctors(), []);
   const { data, error, loading, reload } = useApi(fetcher);
   const doctors = data?.doctor ?? [];
@@ -45,7 +47,7 @@ export default function AdminDoctorsPage() {
     setCreateError(null);
     setCreateNotice(null);
     if (!PASSWORD_RULE.test(form.password)) {
-      setCreateError(new Error('Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and one of @ $ ! % *'));
+      setCreateError(new Error(t('Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and one of @ $ ! % *')));
       return;
     }
     setCreateBusy(true);
@@ -60,7 +62,7 @@ export default function AdminDoctorsPage() {
         DOB: form.DOB,
         gender: form.gender,
       });
-      setCreateNotice(`Account created for ${form.email.trim()}. A verification code was emailed to the doctor.`);
+      setCreateNotice(t('Account created for {email}. A verification code was emailed to the doctor.', { email: form.email.trim() }));
       setOtp({ email: form.email.trim(), code: '' });
       setForm({ ...form, doctorName: '', email: '', password: '', phone: '', experienceYears: '', DOB: '' });
       reload();
@@ -78,7 +80,7 @@ export default function AdminDoctorsPage() {
     setConfirmNotice(null);
     try {
       await confirmDoctorAccount(otp.email.trim(), otp.code.trim());
-      setConfirmNotice('Doctor account verified. They can sign in now.');
+      setConfirmNotice(t('Doctor account verified. They can sign in now.'));
       setOtp({ email: '', code: '' });
       reload();
     } catch (err) {
@@ -91,41 +93,39 @@ export default function AdminDoctorsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Staff"
-        title="Doctors"
-        description="Create doctor accounts and activate them with the code the doctor receives by email."
+        eyebrow={t('Staff')}
+        title={t('Doctors')}
+        description={t('Create doctor accounts and activate them with the code the doctor receives by email.')}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.25fr_1fr]">
         <Card className="p-5">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-            <Plus className="h-4 w-4 text-brand-600" />
-            New doctor account
-          </h2>
+            <Plus className="h-4 w-4 text-brand-600" />{t('New doctor account')}</h2>
           <form onSubmit={submitCreate} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Full name" htmlFor="doctorName">
-                <Input id="doctorName" required value={form.doctorName} onChange={set('doctorName')} placeholder="Salma Mansour" />
+              <Field label={t('Full name')} htmlFor="doctorName">
+                <Input id="doctorName" required value={form.doctorName} onChange={set('doctorName')} placeholder={t('Salma Mansour')} />
               </Field>
-              <Field label="Email" htmlFor="email" hint="Any valid email address.">
-                <Input id="email" type="email" required value={form.email} onChange={set('email')} placeholder="doctor@example.com" />
+              <Field label={t('Email')} htmlFor="email" hint={t('Any valid email address.')}>
+                <Input id="email" type="email" required value={form.email} onChange={set('email')} placeholder={t('doctor@example.com')} />
               </Field>
-              <Field label="Temporary password" htmlFor="password" hint="8+ chars, upper and lower case, a number, one of @ $ ! % *">
+              <Field label={t('Temporary password')} htmlFor="password" hint={t('8+ chars, upper and lower case, a number, one of @ $ ! % *')}>
                 <Input id="password" type="password" required value={form.password} onChange={set('password')} autoComplete="new-password" />
               </Field>
-              <Field label="Phone" htmlFor="phone">
+              <Field label={t('Phone')} htmlFor="phone">
                 <Input id="phone" required value={form.phone} onChange={set('phone')} placeholder="01094211506" />
               </Field>
-              <Field label="Specialization" htmlFor="specialization">
+              <Field label={t('Specialization')} htmlFor="specialization">
                 <Select id="specialization" value={form.specialization} onChange={set('specialization')}>
                   {SPECIALIZATIONS.map((item) => (
                     <option key={item} value={item}>
-                      {item}
+                      {t(item)}
                     </option>
                   ))}
                 </Select>
               </Field>
-              <Field label="Years of experience" htmlFor="experienceYears">
+              <Field label={t('Years of experience')} htmlFor="experienceYears">
                 <Input
                   id="experienceYears"
                   type="number"
@@ -137,44 +137,40 @@ export default function AdminDoctorsPage() {
                   placeholder="12"
                 />
               </Field>
-              <Field label="Date of birth" htmlFor="DOB">
+              <Field label={t('Date of birth')} htmlFor="DOB">
                 <Input id="DOB" type="date" required value={form.DOB} onChange={set('DOB')} />
               </Field>
-              <Field label="Gender" htmlFor="gender">
+              <Field label={t('Gender')} htmlFor="gender">
                 <Select id="gender" value={form.gender} onChange={set('gender')}>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
+                  <option value="male">{t('Male')}</option>
+                  <option value="female">{t('Female')}</option>
                 </Select>
               </Field>
             </div>
 
             {createNotice ? <Alert tone="success">{createNotice}</Alert> : null}
             <ErrorNote error={createError} />
-            <Button type="submit" loading={createBusy}>
-              Create account
-            </Button>
+            <Button type="submit" loading={createBusy}>{t('Create account')}</Button>
           </form>
         </Card>
 
         <div className="space-y-4">
           <Card className="p-5">
             <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-              <BadgeCheck className="h-4 w-4 text-brand-600" />
-              Activate with the emailed code
-            </h2>
-            <p className="mt-1 text-[13px] text-slate-500">The doctor reads the six-digit code to you, or forwards the email.</p>
+              <BadgeCheck className="h-4 w-4 text-brand-600" />{t('Activate with the emailed code')}</h2>
+            <p className="mt-1 text-[13px] text-slate-500">{t('The doctor reads the six-digit code to you, or forwards the email.')}</p>
             <form onSubmit={submitConfirm} className="mt-4 space-y-4">
-              <Field label="Doctor email" htmlFor="otp-email">
+              <Field label={t('Doctor email')} htmlFor="otp-email">
                 <Input
                   id="otp-email"
                   type="email"
                   required
                   value={otp.email}
                   onChange={(event) => setOtp((current) => ({ ...current, email: event.target.value }))}
-                  placeholder="doctor@example.com"
+                  placeholder={t('doctor@example.com')}
                 />
               </Field>
-              <Field label="Code" htmlFor="otp-code">
+              <Field label={t('Code')} htmlFor="otp-code">
                 <Input
                   id="otp-code"
                   required
@@ -188,9 +184,7 @@ export default function AdminDoctorsPage() {
               </Field>
               {confirmNotice ? <Alert tone="success">{confirmNotice}</Alert> : null}
               <ErrorNote error={confirmError} />
-              <Button type="submit" variant="secondary" loading={confirmBusy}>
-                Verify account
-              </Button>
+              <Button type="submit" variant="secondary" loading={confirmBusy}>{t('Verify account')}</Button>
             </form>
           </Card>
         </div>
@@ -199,10 +193,8 @@ export default function AdminDoctorsPage() {
       <Card className="mt-6 overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-            <Stethoscope className="h-4 w-4 text-brand-600" />
-            Registered doctors
-          </h2>
-          <span className="text-[12px] text-slate-500">{doctors.length} total</span>
+            <Stethoscope className="h-4 w-4 text-brand-600" />{t('Registered doctors')}</h2>
+          <span className="text-[12px] text-slate-500">{t('{n} total', { n: doctors.length })}</span>
         </div>
         {loading ? (
           <div className="p-5">
@@ -213,7 +205,7 @@ export default function AdminDoctorsPage() {
             <LoadFailure error={error} onRetry={reload} />
           </div>
         ) : doctors.length === 0 ? (
-          <p className="px-5 py-8 text-center text-[13px] text-slate-500">No doctor accounts yet.</p>
+          <p className="px-5 py-8 text-center text-[13px] text-slate-500">{t('No doctor accounts yet.')}</p>
         ) : (
           <ul className="divide-y divide-slate-100">
             {doctors.map((doctor) => (
@@ -221,14 +213,14 @@ export default function AdminDoctorsPage() {
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar src={doctor.profileImage} name={doctor.doctorName} size={36} />
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-ink">Dr. {doctor.doctorName}</p>
+                    <p className="truncate text-[13px] font-semibold text-ink">{t('Dr. {name}', { name: doctor.doctorName })}</p>
                     <p className="truncate text-[12px] text-slate-500">
-                      {doctor.specialization} · {doctor.email}
+                      {t(doctor.specialization)} · {doctor.email}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 text-[12px] text-slate-500">
-                  <span>{doctor.experienceYears} yrs</span>
+                  <span>{t('{n} yrs', { n: doctor.experienceYears })}</span>
                   <Stars value={doctor.averageRating} />
                 </div>
               </li>

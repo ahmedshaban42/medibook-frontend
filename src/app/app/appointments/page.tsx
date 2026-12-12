@@ -13,6 +13,7 @@ import { cancelAppointment, listDoctorsForPatient, myAppointments, rescheduleApp
 import { addDays, formatDateTime, localTimeZone, toApiDateTime, toDateInputValue } from '@/lib/format';
 import { BOOKING_CLOSE_HOUR, BOOKING_OPEN_HOUR } from '@/lib/constants';
 import type { Appointment, Doctor } from '@/lib/types';
+import { useT } from '@/i18n';
 
 const SLOTS: string[] = (() => {
   const slots: string[] = [];
@@ -24,6 +25,7 @@ const SLOTS: string[] = (() => {
 })();
 
 export default function PatientAppointmentsPage() {
+  const t = useT();
   const fetcher = useCallback(async () => {
     const [appointments, doctors] = await Promise.all([
       myAppointments(),
@@ -73,7 +75,7 @@ export default function PatientAppointmentsPage() {
         newDateTime: toApiDateTime(newDate, newTime),
         timezone: zone,
       });
-      setNotice(`Appointment #APT-${rescheduleFor.id} moved to ${result.cairoTime}.`);
+      setNotice(t('Appointment #APT-{id} moved to {time}.', { id: rescheduleFor.id, time: result.cairoTime }));
       setRescheduleFor(null);
       reload();
     } catch (err) {
@@ -89,7 +91,7 @@ export default function PatientAppointmentsPage() {
     setActionError(null);
     try {
       await cancelAppointment(cancelFor.id);
-      setNotice(`Appointment #APT-${cancelFor.id} cancelled. A confirmation email is on its way.`);
+      setNotice(t('Appointment #APT-{id} cancelled. A confirmation email is on its way.', { id: cancelFor.id }));
       setCancelFor(null);
       reload();
     } catch (err) {
@@ -102,13 +104,11 @@ export default function PatientAppointmentsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="My appointments"
-        title="Appointments"
-        description="Every booking you have made, newest first. Reschedule or cancel until the visit is completed."
+        eyebrow={t('My appointments')}
+        title={t('Appointments')}
+        description={t('Every booking you have made, newest first. Reschedule or cancel until the visit is completed.')}
         action={
-          <Link href="/app/doctors" className="btn-primary">
-            Book another
-          </Link>
+          <Link href="/app/doctors" className="btn-primary">{t('Book another')}</Link>
         }
       />
 
@@ -125,12 +125,10 @@ export default function PatientAppointmentsPage() {
       ) : appointments.length === 0 ? (
         <EmptyState
           icon={<CalendarClock className="h-5 w-5" />}
-          title="No appointments yet"
-          description="Request a slot with one of the doctors in the directory and it will show up here."
+          title={t('No appointments yet')}
+          description={t('Request a slot with one of the doctors in the directory and it will show up here.')}
           action={
-            <Link href="/app/doctors" className="btn-primary btn-sm">
-              Find a doctor
-            </Link>
+            <Link href="/app/doctors" className="btn-primary btn-sm">{t('Find a doctor')}</Link>
           }
         />
       ) : (
@@ -146,13 +144,13 @@ export default function PatientAppointmentsPage() {
                 <Card key={appointment.id} className="p-5">
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <Avatar src={doctor?.profileImage} name={doctor?.doctorName ?? 'Doctor'} size={44} />
+                      <Avatar src={doctor?.profileImage} name={doctor?.doctorName ?? t('Doctor')} size={44} />
                       <div className="min-w-0">
                         <p className="truncate text-[14px] font-semibold text-ink">
-                          {doctor ? `Dr. ${doctor.doctorName}` : `Doctor #${appointment.doctor_id}`}
+                          {doctor ? t('Dr. {name}', { name: doctor.doctorName }) : t('Doctor #{id}', { id: appointment.doctor_id })}
                         </p>
                         <p className="truncate text-[12px] text-slate-500">
-                          {doctor?.specialization ?? 'Specialty unavailable'} · <span className="font-mono">#APT-{appointment.id}</span>
+                          {doctor?.specialization ?? t('Specialty unavailable')} · <span className="font-mono">{t('#APT-{id}', { id: appointment.id })}</span>
                         </p>
                       </div>
                     </div>
@@ -163,16 +161,14 @@ export default function PatientAppointmentsPage() {
                     <span className="font-medium text-ink">{formatDateTime(appointment.dateTime)}</span>
                     <span className="inline-flex items-center gap-1.5">
                       {appointment.appointmenttype === 'video' ? <Video className="h-3.5 w-3.5 text-brand-600" /> : null}
-                      {appointment.appointmenttype === 'video' ? 'Video visit' : 'In person'}
+                      {appointment.appointmenttype === 'video' ? t('Video visit') : t('In person')}
                     </span>
                     {record ? (
                       <Link
                         href={`/app/records/${record.id}`}
                         className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline"
                       >
-                        <FileText className="h-3.5 w-3.5" />
-                        View record
-                      </Link>
+                        <FileText className="h-3.5 w-3.5" />{t('View record')}</Link>
                     ) : null}
                   </div>
 
@@ -184,28 +180,20 @@ export default function PatientAppointmentsPage() {
                           size="sm"
                           onClick={() => openReschedule(appointment)}
                           icon={<CalendarClock className="h-3.5 w-3.5" />}
-                        >
-                          Reschedule
-                        </Button>
+                        >{t('Reschedule')}</Button>
                         <Button
                           variant="secondary"
                           size="sm"
                           onClick={() => setCancelFor(appointment)}
                           icon={<CalendarX2 className="h-3.5 w-3.5" />}
-                        >
-                          Cancel
-                        </Button>
+                        >{t('Cancel')}</Button>
                       </>
                     ) : null}
                     <Link href={`/app/appointments/${appointment.id}/files`} className="btn-secondary btn-sm">
-                      <Paperclip className="h-3.5 w-3.5" />
-                      Attach files
-                    </Link>
+                      <Paperclip className="h-3.5 w-3.5" />{t('Attach files')}</Link>
                     {appointment.zoomLink && canChange ? (
                       <a href={appointment.zoomLink} target="_blank" rel="noreferrer" className="btn-primary btn-sm">
-                        <Video className="h-3.5 w-3.5" />
-                        Join Zoom
-                      </a>
+                        <Video className="h-3.5 w-3.5" />{t('Join Zoom')}</a>
                     ) : null}
                   </div>
                 </Card>
@@ -217,22 +205,18 @@ export default function PatientAppointmentsPage() {
       <Modal
         open={Boolean(rescheduleFor)}
         onClose={() => setRescheduleFor(null)}
-        title={`Reschedule #APT-${rescheduleFor?.id ?? ''}`}
-        description="Pick a new date and time. The clinic is told automatically."
+        title={t('Reschedule #APT-{id}', { id: rescheduleFor?.id ?? '' })}
+        description={t('Pick a new date and time. The clinic is told automatically.')}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setRescheduleFor(null)}>
-              Keep as is
-            </Button>
-            <Button onClick={submitReschedule} loading={busy}>
-              Save new time
-            </Button>
+            <Button variant="secondary" onClick={() => setRescheduleFor(null)}>{t('Keep as is')}</Button>
+            <Button onClick={submitReschedule} loading={busy}>{t('Save new time')}</Button>
           </>
         }
       >
         <div className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="New date" htmlFor="new-date">
+            <Field label={t('New date')} htmlFor="new-date">
               <Input
                 id="new-date"
                 type="date"
@@ -241,7 +225,7 @@ export default function PatientAppointmentsPage() {
                 onChange={(event) => setNewDate(event.target.value)}
               />
             </Field>
-            <Field label="New time" htmlFor="new-time">
+            <Field label={t('New time')} htmlFor="new-time">
               <Select id="new-time" value={newTime} onChange={(event) => setNewTime(event.target.value)}>
                 {SLOTS.map((slot) => (
                   <option key={slot} value={slot}>
@@ -251,7 +235,7 @@ export default function PatientAppointmentsPage() {
               </Select>
             </Field>
           </div>
-          <Field label="Your timezone" htmlFor="zone">
+          <Field label={t('Your timezone')} htmlFor="zone">
             <Input id="zone" value={zone} onChange={(event) => setZone(event.target.value)} />
           </Field>
           <ErrorNote error={actionError} />
@@ -261,23 +245,17 @@ export default function PatientAppointmentsPage() {
       <Modal
         open={Boolean(cancelFor)}
         onClose={() => setCancelFor(null)}
-        title={`Cancel #APT-${cancelFor?.id ?? ''}?`}
-        description="The appointment is removed from the schedule. You can book again afterwards."
+        title={t('Cancel #APT-{id}?', { id: cancelFor?.id ?? '' })}
+        description={t('The appointment is removed from the schedule. You can book again afterwards.')}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setCancelFor(null)}>
-              Keep it
-            </Button>
-            <Button variant="danger" onClick={submitCancel} loading={busy}>
-              Cancel appointment
-            </Button>
+            <Button variant="secondary" onClick={() => setCancelFor(null)}>{t('Keep it')}</Button>
+            <Button variant="danger" onClick={submitCancel} loading={busy}>{t('Cancel appointment')}</Button>
           </>
         }
       >
         <ErrorNote error={actionError} />
-        <p className="text-[13px] leading-relaxed text-slate-600">
-          The doctor and the clinic will see the slot freed up, and a cancellation email is sent to your inbox.
-        </p>
+        <p className="text-[13px] leading-relaxed text-slate-600">{t('The doctor and the clinic will see the slot freed up, and a cancellation email is sent to your inbox.')}</p>
       </Modal>
     </div>
   );

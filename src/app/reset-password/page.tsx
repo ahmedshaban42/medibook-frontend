@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/form';
 import { Alert, ErrorNote } from '@/components/ui/feedback';
 import { resetPassword } from '@/lib/endpoints';
+import { useT } from '@/i18n';
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*])[A-Za-z\d@$!%*]{8,}$/;
 
 function ResetForm() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [form, setForm] = useState({
@@ -33,11 +35,11 @@ function ResetForm() {
     setError(null);
     setLocalError(null);
     if (!PASSWORD_RULE.test(form.newpassword)) {
-      setLocalError('Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and one of @ $ ! % *');
+      setLocalError(t('Password needs 8+ characters with an uppercase letter, a lowercase letter, a number and one of @ $ ! % *'));
       return;
     }
     if (form.newpassword !== form.confirmpassword) {
-      setLocalError('The two passwords do not match.');
+      setLocalError(t('The two passwords do not match.'));
       return;
     }
     setSubmitting(true);
@@ -59,30 +61,26 @@ function ResetForm() {
 
   if (done) {
     return (
-      <AuthShell title="Password updated" subtitle="You can sign in with the new password.">
-        <Alert tone="success">Taking you to the sign-in page…</Alert>
-        <Link href="/login" className="btn-primary mt-5 w-full">
-          Sign in
-        </Link>
+      <AuthShell title={t('Password updated')} subtitle={t('You can sign in with the new password.')}>
+        <Alert tone="success">{t('Taking you to the sign-in page…')}</Alert>
+        <Link href="/login" className="btn-primary mt-5 w-full">{t('Sign in')}</Link>
       </AuthShell>
     );
   }
 
   return (
     <AuthShell
-      title="Choose a new password"
-      subtitle="Paste the code from your email and pick a new password."
+      title={t('Choose a new password')}
+      subtitle={t('Paste the code from your email and pick a new password.')}
       footer={
-        <Link href="/forgot-password" className="font-semibold text-brand-700 hover:underline">
-          Send a new code
-        </Link>
+        <Link href="/forgot-password" className="font-semibold text-brand-700 hover:underline">{t('Send a new code')}</Link>
       }
     >
       <form onSubmit={submit} className="space-y-4">
-        <Field label="Email" htmlFor="email">
+        <Field label={t('Email')} htmlFor="email">
           <Input id="email" type="email" required value={form.email} onChange={set('email')} />
         </Field>
-        <Field label="Code from the email" htmlFor="otp">
+        <Field label={t('Code from the email')} htmlFor="otp">
           <Input
             id="otp"
             required
@@ -94,10 +92,10 @@ function ResetForm() {
             className="text-center text-lg font-semibold tracking-[0.5em]"
           />
         </Field>
-        <Field label="New password" htmlFor="newpassword" hint="8+ characters, upper and lower case, a number, and one of @ $ ! % *">
+        <Field label={t('New password')} htmlFor="newpassword" hint={t('8+ characters, upper and lower case, a number, and one of @ $ ! % *')}>
           <Input id="newpassword" type="password" required value={form.newpassword} onChange={set('newpassword')} autoComplete="new-password" />
         </Field>
-        <Field label="Confirm new password" htmlFor="confirmpassword">
+        <Field label={t('Confirm new password')} htmlFor="confirmpassword">
           <Input
             id="confirmpassword"
             type="password"
@@ -111,9 +109,7 @@ function ResetForm() {
         {localError ? <Alert tone="error">{localError}</Alert> : null}
         <ErrorNote error={error} />
 
-        <Button type="submit" loading={submitting} className="w-full">
-          Update password
-        </Button>
+        <Button type="submit" loading={submitting} className="w-full">{t('Update password')}</Button>
       </form>
     </AuthShell>
   );

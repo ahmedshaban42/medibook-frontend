@@ -1,4 +1,5 @@
 import { getAccessToken } from './session';
+import { translate } from '@/i18n/translate';
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
@@ -67,7 +68,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   } catch (error) {
     if ((error as Error)?.name === 'AbortError') throw error;
     throw new ApiError(
-      `Cannot reach the MediBook API at ${API_BASE}. Check that the backend is running and that NEXT_PUBLIC_API_URL points to it.`,
+      translate('Cannot reach the MediBook API at {api}. Check that the backend is running and that NEXT_PUBLIC_API_URL points to it.', {
+        api: API_BASE,
+      }),
       0,
     );
   }
@@ -87,7 +90,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const message =
       typeof record.message === 'string' && record.message
         ? record.message
-        : `Request failed with status ${response.status}`;
+        : translate('Request failed with status {status}', { status: response.status });
     let details: string[] = [];
     if (typeof record.error === 'string') details = [record.error];
     else if (Array.isArray(record.error)) details = record.error.map(String);
@@ -100,9 +103,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 /** Human-readable text for any thrown value, including Joi arrays. */
 export function errorText(error: unknown): string {
   if (error instanceof ApiError) {
-    if (error.details.length) return error.details.join(' · ');
-    return error.message;
+    if (error.details.length) return error.details.map((detail) => translate(detail)).join(' · ');
+    return translate(error.message);
   }
-  if (error instanceof Error) return error.message;
-  return 'Something went wrong. Please try again.';
+  if (error instanceof Error) return translate(error.message);
+  return translate('Something went wrong. Please try again.');
 }

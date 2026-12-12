@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { Star, X } from 'lucide-react';
 import { cn, initials } from '@/lib/format';
+import { useT } from '@/i18n';
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn('card', className)}>{children}</div>;
@@ -82,6 +83,7 @@ export function Avatar({
   size?: number;
   className?: string;
 }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -90,18 +92,19 @@ export function Avatar({
       )}
       style={{ width: size, height: size, fontSize: Math.max(11, size * 0.36) }}
     >
-      {src ? <img src={src} alt={name ?? 'Profile picture'} className="h-full w-full object-cover" /> : initials(name)}
+      {src ? <img src={src} alt={name ?? t('Profile picture')} className="h-full w-full object-cover" /> : initials(name)}
     </span>
   );
 }
 
 export function Stars({ value, count, className }: { value: number | null | undefined; count?: number; className?: string }) {
+  const t = useT();
   const score = value ?? 0;
   return (
     <span className={cn('inline-flex items-center gap-1 text-[13px] font-semibold text-slate-700', className)}>
       <Star className={cn('h-4 w-4', score > 0 ? 'fill-amber-400 text-amber-400' : 'text-slate-300')} />
       {value === null || value === undefined ? (
-        <span className="font-normal text-slate-400">No ratings yet</span>
+        <span className="font-normal text-slate-400">{t('No ratings yet')}</span>
       ) : (
         <span className="tabular-nums">{Number(value).toFixed(1)}</span>
       )}
@@ -127,6 +130,7 @@ export function Modal({
   footer?: ReactNode;
   width?: string;
 }) {
+  const t = useT();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-panel/40 backdrop-blur-[2px] sm:items-center sm:p-6">
@@ -140,7 +144,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             <X className="h-4 w-4" />
           </button>

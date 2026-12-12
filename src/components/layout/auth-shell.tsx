@@ -1,7 +1,11 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowLeft, BadgeCheck, CalendarCheck2, FileText } from 'lucide-react';
 import { Brand } from './brand';
 import { ThemeSwitcher } from './theme-switcher';
+import { LanguageSwitcher } from './language-switcher';
+import { useT } from '@/i18n';
 
 export function AuthShell({
   title,
@@ -16,6 +20,7 @@ export function AuthShell({
   footer?: React.ReactNode;
   wide?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-panel p-10 lg:flex">
@@ -27,15 +32,13 @@ export function AuthShell({
         </div>
 
         <div className="relative max-w-md">
-          <h2 className="text-[28px] font-bold leading-tight text-white">Care that keeps its paperwork.</h2>
-          <p className="mt-3 text-[14px] leading-relaxed text-[#cbd5e1]">
-            One account, one schedule, one place for every prescription. MediBook keeps patients, doctors and clinic staff on the same page.
-          </p>
+          <h2 className="text-[28px] font-bold leading-tight text-white">{t('Care that keeps its paperwork.')}</h2>
+          <p className="mt-3 text-[14px] leading-relaxed text-[#cbd5e1]">{t('One account, one schedule, one place for every prescription. MediBook keeps patients, doctors and clinic staff on the same page.')}</p>
           <ul className="mt-8 space-y-4">
             {[
-              [<BadgeCheck key="a" className="h-4 w-4" />, 'Verified patient accounts', 'Email confirmation with a one-time code.'],
-              [<CalendarCheck2 key="b" className="h-4 w-4" />, 'Scheduling that holds', '30-minute gaps and a five-a-day limit per doctor.'],
-              [<FileText key="c" className="h-4 w-4" />, 'Records you can keep', 'Every visit ends with a prescription PDF in your inbox.'],
+              [<BadgeCheck key="a" className="h-4 w-4" />, t('Verified patient accounts'), t('Email confirmation with a one-time code.')],
+              [<CalendarCheck2 key="b" className="h-4 w-4" />, t('Scheduling that holds'), t('30-minute gaps and a five-a-day limit per doctor.')],
+              [<FileText key="c" className="h-4 w-4" />, t('Records you can keep'), t('Every visit ends with a prescription PDF in your inbox.')],
             ].map(([icon, heading, body]) => (
               <li key={String(heading)} className="flex gap-3">
                 <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/10 text-brand-200">{icon}</span>
@@ -54,11 +57,10 @@ export function AuthShell({
       <main className="flex flex-col bg-page">
         <div className="flex items-center justify-between px-5 py-5 sm:px-8">
           <Brand className="lg:hidden" />
-          <ThemeSwitcher compact className="ml-auto mr-3" />
+          <LanguageSwitcher className="ml-auto mr-2" />
+          <ThemeSwitcher compact className="mr-3" />
           <Link href="/" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-brand-700">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to site
-          </Link>
+            <ArrowLeft className="rtl-flip h-3.5 w-3.5" />{t('Back to site')}</Link>
         </div>
         <div className="flex flex-1 items-center justify-center px-5 pb-12 sm:px-8">
           <div className={wide ? 'w-full max-w-xl' : 'w-full max-w-md'}>

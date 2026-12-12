@@ -16,6 +16,7 @@ import {
 } from '@/lib/endpoints';
 import { formatDateTime, formatTime, toDateInputValue } from '@/lib/format';
 import type { DayAppointment } from '@/lib/types';
+import { useT } from '@/i18n';
 
 type Lookup =
   | { mode: 'none' }
@@ -23,6 +24,7 @@ type Lookup =
   | { mode: 'patient'; email: string; rows: Array<{ id: number; patientName: string; email: string; appointmentData: DayAppointment[] }> };
 
 export default function AdminAppointmentsPage() {
+  const t = useT();
   const [date, setDate] = useState(toDateInputValue(new Date()));
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -64,8 +66,8 @@ export default function AdminAppointmentsPage() {
       await reviewBooking(decision.appointment.id, decision.states, message);
       setNotice(
         decision.states === 'confirmed'
-          ? `Appointment #APT-${decision.appointment.id} confirmed. The patient was emailed.`
-          : `Appointment #APT-${decision.appointment.id} cancelled. The patient was emailed.`,
+          ? t('Appointment #APT-{id} confirmed. The patient was emailed.', { id: decision.appointment.id })
+          : t('Appointment #APT-{id} cancelled. The patient was emailed.', { id: decision.appointment.id }),
       );
       setDecision(null);
       reload();
@@ -99,9 +101,9 @@ export default function AdminAppointmentsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Booking review"
-        title="Appointments"
-        description="Confirm or cancel the requests for a given day, or pull up one person's whole history by email."
+        eyebrow={t('Booking review')}
+        title={t('Appointments')}
+        description={t("Confirm or cancel the requests for a given day, or pull up one person's whole history by email.")}
       />
 
       {notice ? (
@@ -111,17 +113,15 @@ export default function AdminAppointmentsPage() {
       ) : null}
 
       <Card className="mb-5 flex flex-wrap items-end gap-3 p-4">
-        <Field label="Day" htmlFor="day" className="w-full sm:w-56">
+        <Field label={t('Day')} htmlFor="day" className="w-full sm:w-56">
           <Input id="day" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
-        <Button variant="secondary" onClick={() => setDate(toDateInputValue(new Date()))} icon={<CalendarDays className="h-4 w-4" />}>
-          Today
-        </Button>
+        <Button variant="secondary" onClick={() => setDate(toDateInputValue(new Date()))} icon={<CalendarDays className="h-4 w-4" />}>{t('Today')}</Button>
         <div className="ml-auto flex flex-wrap gap-2 text-[12px] text-slate-500">
-          <span className="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700 ring-1 ring-amber-200">pending {counts.pending}</span>
-          <span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700 ring-1 ring-brand-200">confirmed {counts.confirmed}</span>
-          <span className="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 ring-1 ring-rose-200">cancelled {counts.canceld}</span>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 ring-1 ring-slate-200">completed {counts.completed}</span>
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700 ring-1 ring-amber-200">{t('pending')}{' '}{counts.pending}</span>
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700 ring-1 ring-brand-200">{t('confirmed')}{' '}{counts.confirmed}</span>
+          <span className="rounded-full bg-rose-50 px-2.5 py-1 font-semibold text-rose-700 ring-1 ring-rose-200">{t('cancelled')}{' '}{counts.canceld}</span>
+          <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-700 ring-1 ring-slate-200">{t('completed')}{' '}{counts.completed}</span>
         </div>
       </Card>
 
@@ -130,17 +130,17 @@ export default function AdminAppointmentsPage() {
       ) : error ? (
         <LoadFailure error={error} onRetry={reload} />
       ) : appointments.length === 0 ? (
-        <EmptyState icon={<CalendarDays className="h-5 w-5" />} title="Nothing booked on this day" description="Try another date." />
+        <EmptyState icon={<CalendarDays className="h-5 w-5" />} title={t('Nothing booked on this day')} description={t('Try another date.')} />
       ) : (
         <div className="table-wrap">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Time</th>
-                <th>Patient</th>
-                <th>Doctor</th>
-                <th>Status</th>
-                <th className="text-right">Decision</th>
+                <th>{t('Time')}</th>
+                <th>{t('Patient')}</th>
+                <th>{t('Doctor')}</th>
+                <th>{t('Status')}</th>
+                <th className="text-right">{t('Decision')}</th>
               </tr>
             </thead>
             <tbody>
@@ -156,7 +156,7 @@ export default function AdminAppointmentsPage() {
                     </td>
                     <td>
                       <p className="font-medium text-ink">
-                        {appointment.doctorData?.doctorName ? `Dr. ${appointment.doctorData.doctorName}` : '—'}
+                        {appointment.doctorData?.doctorName ? t('Dr. {name}', { name: appointment.doctorData.doctorName }) : '—'}
                       </p>
                       <p className="text-[12px] text-slate-500">{appointment.doctorData?.specialization ?? ''}</p>
                     </td>
@@ -166,18 +166,16 @@ export default function AdminAppointmentsPage() {
                     <td>
                       <div className="flex justify-end gap-2">
                         {appointment.appointmentStatus === 'completed' ? (
-                          <span className="text-[12px] text-slate-400">Completed</span>
+                          <span className="text-[12px] text-slate-400">{t('Completed')}</span>
                         ) : appointment.appointmentStatus === 'confirmed' ? (
-                          <span className="text-[12px] text-slate-400">Already confirmed</span>
+                          <span className="text-[12px] text-slate-400">{t('Already confirmed')}</span>
                         ) : (
                           <Button
                             size="sm"
                             variant="secondary"
                             onClick={() => openDecision(appointment, 'confirmed')}
                             icon={<Check className="h-3.5 w-3.5" />}
-                          >
-                            Confirm
-                          </Button>
+                          >{t('Confirm')}</Button>
                         )}
                         {appointment.appointmentStatus === 'pending' || appointment.appointmentStatus === 'confirmed' ? (
                           <Button
@@ -186,9 +184,7 @@ export default function AdminAppointmentsPage() {
                             className="text-rose-600 hover:bg-rose-50"
                             onClick={() => openDecision(appointment, 'canceld')}
                             icon={<X className="h-3.5 w-3.5" />}
-                          >
-                            Cancel
-                          </Button>
+                          >{t('Cancel')}</Button>
                         ) : null}
                       </div>
                     </td>
@@ -201,61 +197,55 @@ export default function AdminAppointmentsPage() {
 
       <Card className="mt-6 p-5">
         <h2 className="flex items-center gap-2 text-[15px] font-semibold">
-          <Search className="h-4 w-4 text-brand-600" />
-          Look up one person&apos;s history
-        </h2>
-        <p className="mt-1 text-[13px] text-slate-500">
-          The API filters by exact email. Enter the address the person registered with.
-        </p>
+          <Search className="h-4 w-4 text-brand-600" />{t("Look up one person's history")}</h2>
+        <p className="mt-1 text-[13px] text-slate-500">{t('The API filters by exact email. Enter the address the person registered with.')}</p>
         <form onSubmit={runLookup} className="mt-4 flex flex-wrap items-end gap-3">
-          <Field label="Who" htmlFor="lookup-kind" className="w-full sm:w-40">
+          <Field label={t('Who')} htmlFor="lookup-kind" className="w-full sm:w-40">
             <select
               id="lookup-kind"
               className="input"
               value={lookupKind}
               onChange={(event) => setLookupKind(event.target.value as 'doctor' | 'patient')}
             >
-              <option value="doctor">Doctor</option>
-              <option value="patient">Patient</option>
+              <option value="doctor">{t('Doctor')}</option>
+              <option value="patient">{t('Patient')}</option>
             </select>
           </Field>
-          <Field label="Email" htmlFor="lookup-email" className="min-w-[240px] flex-1">
+          <Field label={t('Email')} htmlFor="lookup-email" className="min-w-[240px] flex-1">
             <Input
               id="lookup-email"
               type="email"
               required
               value={lookupEmail}
               onChange={(event) => setLookupEmail(event.target.value)}
-              placeholder="person@example.com"
+              placeholder={t('person@example.com')}
             />
           </Field>
-          <Button type="submit" loading={lookupBusy}>
-            Search
-          </Button>
+          <Button type="submit" loading={lookupBusy}>{t('Search')}</Button>
         </form>
 
         <div className="mt-4 space-y-3">
           <ErrorNote error={lookupError} />
           {lookup.mode === 'none' ? null : lookup.rows.length === 0 ? (
-            <p className="text-[13px] text-slate-500">No one registered with {lookup.email}.</p>
+            <p className="text-[13px] text-slate-500">{t('No one registered with {email}.', { email: lookup.email })}</p>
           ) : (
             lookup.rows.map((row) => {
               const appointmentsForRow = row.appointmentData ?? [];
               const title =
                 lookup.mode === 'doctor'
-                  ? `Dr. ${(row as { doctorName: string }).doctorName}`
+                  ? t('Dr. {name}', { name: (row as { doctorName: string }).doctorName })
                   : (row as { patientName: string }).patientName;
               return (
                 <div key={row.id} className="rounded-xl border border-slate-200 p-4">
                   <p className="text-[13px] font-semibold text-ink">{title}</p>
                   {appointmentsForRow.length === 0 ? (
-                    <p className="mt-1 text-[12px] text-slate-500">No appointments.</p>
+                    <p className="mt-1 text-[12px] text-slate-500">{t('No appointments.')}</p>
                   ) : (
                     <ul className="mt-2 space-y-1.5">
                       {appointmentsForRow.map((appointment) => (
                         <li key={appointment.id} className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-600">
                           <span>
-                            <span className="font-mono">#APT-{appointment.id}</span> · {formatDateTime(appointment.dateTime)}
+                            <span className="font-mono">{t('#APT-{id}', { id: appointment.id })}</span> · {formatDateTime(appointment.dateTime)}
                           </span>
                           <AppointmentStatusBadge status={appointment.appointmentStatus} />
                         </li>
@@ -272,37 +262,35 @@ export default function AdminAppointmentsPage() {
       <Modal
         open={Boolean(decision)}
         onClose={() => setDecision(null)}
-        title={decision?.states === 'confirmed' ? 'Confirm this booking?' : 'Cancel this booking?'}
+        title={decision?.states === 'confirmed' ? t('Confirm this booking?') : t('Cancel this booking?')}
         description={
           decision
-            ? `#APT-${decision.appointment.id} · ${formatDateTime(decision.appointment.dateTime)}`
+            ? t('#APT-{id}', { id: decision.appointment.id }) + ' · ' + formatDateTime(decision.appointment.dateTime)
             : undefined
         }
         footer={
           <>
-            <Button variant="secondary" onClick={() => setDecision(null)}>
-              Close
-            </Button>
+            <Button variant="secondary" onClick={() => setDecision(null)}>{t('Close')}</Button>
             <Button variant={decision?.states === 'canceld' ? 'danger' : 'primary'} onClick={submitDecision} loading={busy}>
-              {decision?.states === 'confirmed' ? 'Confirm booking' : 'Cancel booking'}
+              {decision?.states === 'confirmed' ? t('Confirm booking') : t('Cancel booking')}
             </Button>
           </>
         }
       >
         <div className="space-y-3">
-          <Field label={decision?.states === 'canceld' ? 'Reason (sent to the patient)' : 'Note (optional)'} htmlFor="decision-message">
+          <Field label={decision?.states === 'canceld' ? t('Reason (sent to the patient)') : t('Note (optional)')} htmlFor="decision-message">
             <Textarea
               id="decision-message"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder={decision?.states === 'canceld' ? 'The doctor is unavailable that morning.' : ''}
+              placeholder={decision?.states === 'canceld' ? t('The doctor is unavailable that morning.') : ''}
             />
           </Field>
           <ErrorNote error={actionError} />
           <p className="text-[12px] text-slate-500">
             {decision?.states === 'confirmed'
-              ? 'The patient receives a confirmation email with the date, doctor and specialty.'
-              : 'The patient receives a cancellation email that includes this reason.'}
+              ? t('The patient receives a confirmation email with the date, doctor and specialty.')
+              : t('The patient receives a cancellation email that includes this reason.')}
           </p>
         </div>
       </Modal>

@@ -11,6 +11,7 @@ import { Card, PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { completeAppointment, doctorDayAppointments, doctorMedicalRecords } from '@/lib/endpoints';
 import { formatDateTime, formatTime, toDateInputValue } from '@/lib/format';
+import { useT } from '@/i18n';
 function prettyFileName(name: string): string {
   try {
     return decodeURIComponent(name);
@@ -19,6 +20,7 @@ function prettyFileName(name: string): string {
   }
 }
 export default function DoctorAppointmentsPage() {
+  const t = useT();
   const [date, setDate] = useState(toDateInputValue(new Date()));
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
@@ -56,7 +58,7 @@ export default function DoctorAppointmentsPage() {
     setNotice(null);
     try {
       await completeAppointment(appointmentId);
-      setNotice(`Appointment #APT-${appointmentId} marked as completed.`);
+      setNotice(t('Appointment #APT-{id} marked as completed.', { id: appointmentId }));
       reload();
     } catch (err) {
       setActionError(err);
@@ -68,19 +70,17 @@ export default function DoctorAppointmentsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Schedule"
-        title="Appointments"
-        description="Pick a day to see its bookings. Only confirmed appointments can be closed or get a medical record."
+        eyebrow={t('Schedule')}
+        title={t('Appointments')}
+        description={t('Pick a day to see its bookings. Only confirmed appointments can be closed or get a medical record.')}
       />
 
       <Card className="mb-5 flex flex-wrap items-end gap-3 p-4">
-        <Field label="Day" htmlFor="day" className="w-full sm:w-56">
+        <Field label={t('Day')} htmlFor="day" className="w-full sm:w-56">
           <Input id="day" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
         </Field>
-        <Button variant="secondary" onClick={() => setDate(toDateInputValue(new Date()))} icon={<CalendarDays className="h-4 w-4" />}>
-          Today
-        </Button>
-        <p className="ml-auto text-[12px] text-slate-500">{appointments.length} appointment(s) on this day</p>
+        <Button variant="secondary" onClick={() => setDate(toDateInputValue(new Date()))} icon={<CalendarDays className="h-4 w-4" />}>{t('Today')}</Button>
+        <p className="ml-auto text-[12px] text-slate-500">{t('{n} appointment(s) on this day', { n: appointments.length })}</p>
       </Card>
 
       {notice ? (
@@ -101,8 +101,8 @@ export default function DoctorAppointmentsPage() {
       ) : appointments.length === 0 ? (
         <EmptyState
           icon={<CalendarDays className="h-5 w-5" />}
-          title="Nothing on this day"
-          description="Try another date, or ask the clinic administrator to confirm pending bookings."
+          title={t('Nothing on this day')}
+          description={t('Try another date, or ask the clinic administrator to confirm pending bookings.')}
         />
       ) : (
         <div className="space-y-3">
@@ -121,12 +121,12 @@ export default function DoctorAppointmentsPage() {
                           {formatTime(appointment.dateTime)}
                         </span>
                         <p className="truncate text-[14px] font-semibold text-ink">
-                          {patientNames.get(appointment.patient_id) ?? `Patient #${appointment.patient_id}`}
+                          {patientNames.get(appointment.patient_id) ?? t('Patient #{id}', { id: appointment.patient_id })}
                         </p>
                       </div>
                       <p className="mt-1 text-[12px] text-slate-500">
-                        {formatDateTime(appointment.dateTime)} · {appointment.appointmenttype === 'video' ? 'Video visit' : 'In person'} ·{' '}
-                        <span className="font-mono">#APT-{appointment.id}</span>
+                        {formatDateTime(appointment.dateTime)} · {appointment.appointmenttype === 'video' ? t('Video visit') : t('In person')} ·{' '}
+                        <span className="font-mono">{t('#APT-{id}', { id: appointment.id })}</span>
                       </p>
                     </div>
                     <AppointmentStatusBadge status={appointment.appointmentStatus} />
@@ -135,9 +135,7 @@ export default function DoctorAppointmentsPage() {
                   {files.length ? (
                     <div className="mt-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
                       <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                        <Paperclip className="h-3.5 w-3.5" />
-                        Patient files
-                      </p>
+                        <Paperclip className="h-3.5 w-3.5" />{t('Patient files')}</p>
                       <ul className="mt-2 grid gap-2 sm:grid-cols-2">
                         {files.map((file) => (
                           <li key={file.id}>
@@ -161,14 +159,10 @@ export default function DoctorAppointmentsPage() {
                       <>
                         {recordId ? (
                           <Link href={`/doctor/records/${recordId}`} className="btn-secondary btn-sm">
-                            <FileText className="h-3.5 w-3.5" />
-                            Open record
-                          </Link>
+                            <FileText className="h-3.5 w-3.5" />{t('Open record')}</Link>
                         ) : (
                           <Link href={`/doctor/records/new/${appointment.id}`} className="btn-primary btn-sm">
-                            <FileText className="h-3.5 w-3.5" />
-                            Write record
-                          </Link>
+                            <FileText className="h-3.5 w-3.5" />{t('Write record')}</Link>
                         )}
                         <Button
                           variant="secondary"
@@ -176,31 +170,25 @@ export default function DoctorAppointmentsPage() {
                           loading={busyId === appointment.id}
                           onClick={() => markCompleted(appointment.id)}
                           icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                        >
-                          Mark completed
-                        </Button>
+                        >{t('Mark completed')}</Button>
                       </>
                     ) : appointment.appointmentStatus === 'completed' ? (
                       recordId ? (
                         <Link href={`/doctor/records/${recordId}`} className="btn-secondary btn-sm">
-                          <FileText className="h-3.5 w-3.5" />
-                          Open record
-                        </Link>
+                          <FileText className="h-3.5 w-3.5" />{t('Open record')}</Link>
                       ) : (
-                        <p className="text-[12px] text-slate-500">Closed without a record. The API only accepts records for confirmed visits.</p>
+                        <p className="text-[12px] text-slate-500">{t('Closed without a record. The API only accepts records for confirmed visits.')}</p>
                       )
                     ) : (
                       <p className="text-[12px] text-slate-500">
                         {appointment.appointmentStatus === 'pending'
-                          ? 'Waiting for the clinic to confirm this booking.'
-                          : 'Cancelled by the clinic.'}
+                          ? t('Waiting for the clinic to confirm this booking.')
+                          : t('Cancelled by the clinic.')}
                       </p>
                     )}
                     {appointment.zoomLink ? (
                       <a href={appointment.zoomLink} target="_blank" rel="noreferrer" className="btn-secondary btn-sm">
-                        <Video className="h-3.5 w-3.5" />
-                        Zoom
-                      </a>
+                        <Video className="h-3.5 w-3.5" />{t('Zoom')}</a>
                     ) : null}
                   </div>
                 </Card>

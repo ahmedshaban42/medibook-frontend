@@ -1,4 +1,6 @@
 import type { MedicalRecord } from './types';
+import { intlLocale } from '@/i18n/locale';
+import { translate } from '@/i18n/translate';
 
 export const CAIRO = 'Africa/Cairo';
 
@@ -24,7 +26,7 @@ export function formatDateTime(iso: string | null | undefined, zone = CAIRO): st
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
   return upperMeridiem(
-    new Intl.DateTimeFormat('en-GB', {
+    new Intl.DateTimeFormat(intlLocale(), {
       timeZone: zone,
       weekday: 'short',
       day: '2-digit',
@@ -42,9 +44,9 @@ export function formatCompactDateTime(iso: string | null | undefined, zone = CAI
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  const sameYear = new Date().getFullYear() === Number(new Intl.DateTimeFormat('en-GB', { timeZone: zone, year: 'numeric' }).format(date));
+  const sameYear = new Date().getFullYear() === Number(new Intl.DateTimeFormat(intlLocale(), { timeZone: zone, year: 'numeric' }).format(date));
   return upperMeridiem(
-    new Intl.DateTimeFormat('en-GB', {
+    new Intl.DateTimeFormat(intlLocale(), {
       timeZone: zone,
       weekday: 'short',
       day: '2-digit',
@@ -61,7 +63,7 @@ export function formatDate(iso: string | null | undefined, zone = CAIRO): string
   if (!iso) return '—';
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(intlLocale(), {
     timeZone: zone,
     day: '2-digit',
     month: 'short',
@@ -74,7 +76,7 @@ export function formatTime(iso: string | null | undefined, zone = CAIRO): string
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
   return upperMeridiem(
-    new Intl.DateTimeFormat('en-GB', {
+    new Intl.DateTimeFormat(intlLocale(), {
       timeZone: zone,
       hour: '2-digit',
       minute: '2-digit',
@@ -166,10 +168,10 @@ export function ageFrom(dob: string | null | undefined): string {
   if (Number.isNaN(birth.getTime())) return '—';
   const diff = Date.now() - birth.getTime();
   const years = Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
-  return years > 0 ? `${years} yrs` : '—';
+  return years > 0 ? translate('{n} yrs', { n: years }) : '—';
 }
 
 export function ratingValue(value: number | null | undefined): string {
-  if (value === null || value === undefined) return 'New';
+  if (value === null || value === undefined) return translate('New');
   return Number(value).toFixed(1);
 }

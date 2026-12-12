@@ -11,8 +11,10 @@ import { Card, PageHeader } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { doctorMedicalRecord, updateMedicalRecord } from '@/lib/endpoints';
 import { ageFrom, asList, formatDateTime } from '@/lib/format';
+import { useT } from '@/i18n';
 
 export default function DoctorRecordDetailPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const id = params?.id ?? '';
 
@@ -53,7 +55,7 @@ export default function DoctorRecordDetailPage() {
           .map((line) => line.trim())
           .filter(Boolean),
       });
-      setNotice('Record updated.');
+      setNotice(t('Record updated.'));
       reload();
     } catch (err) {
       setFormError(err);
@@ -64,24 +66,22 @@ export default function DoctorRecordDetailPage() {
 
   if (loading) return <SkeletonRows rows={4} />;
   if (error) return <LoadFailure error={error} onRetry={reload} />;
-  if (!record) return <Card className="p-8 text-center text-[13px] text-slate-500">Record not found.</Card>;
+  if (!record) return <Card className="p-8 text-center text-[13px] text-slate-500">{t('Record not found.')}</Card>;
 
   return (
     <div className="mx-auto max-w-3xl">
       <Link href="/doctor/records" className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-brand-700">
-        <ArrowLeft className="h-3.5 w-3.5" />
-        All records
-      </Link>
+        <ArrowLeft className="rtl-flip h-3.5 w-3.5" />{t('All records')}</Link>
 
       <PageHeader
-        eyebrow={`Record #${record.id}`}
-        title={record.patientData?.patientName ?? 'Patient record'}
+        eyebrow={t('Record #{id}', { id: record.id })}
+        title={record.patientData?.patientName ?? t('Patient record')}
         description={record.appointmentData?.dateTime ? formatDateTime(record.appointmentData.dateTime) : undefined}
       />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Patient</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('Patient')}</p>
           <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
             <UserRound className="h-3.5 w-3.5 text-slate-400" />
             {record.patientData?.patientName ?? '—'}
@@ -91,17 +91,17 @@ export default function DoctorRecordDetailPage() {
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Appointment</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('Appointment')}</p>
           <p className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
             <CalendarDays className="h-3.5 w-3.5 text-slate-400" />
-            {record.appointmentData?.id ? `#APT-${record.appointmentData.id}` : '—'}
+            {record.appointmentData?.id ? t('#APT-{id}', { id: record.appointmentData.id }) : '—'}
           </p>
           <p className="mt-1 text-[12px] text-slate-500">
             {record.appointmentData?.dateTime ? formatDateTime(record.appointmentData.dateTime) : ''}
           </p>
         </Card>
         <Card className="p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Lists</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{t('Lists')}</p>
           <p className="mt-1 inline-flex items-center gap-3 text-[13px] font-semibold text-ink">
             <span className="inline-flex items-center gap-1">
               <Pill className="h-3.5 w-3.5 text-slate-400" />
@@ -112,21 +112,19 @@ export default function DoctorRecordDetailPage() {
               {asList(record.requestedTests).length}
             </span>
           </p>
-          <p className="mt-1 text-[12px] text-slate-500">medications / tests</p>
+          <p className="mt-1 text-[12px] text-slate-500">{t('medications / tests')}</p>
         </Card>
       </div>
 
       <Card className="p-6">
-        <h2 className="text-[15px] font-semibold">Edit the record</h2>
-        <p className="mt-1 text-[13px] text-slate-500">
-          Changes here are saved to the database. The PDF already emailed to the patient is not re-sent.
-        </p>
+        <h2 className="text-[15px] font-semibold">{t('Edit the record')}</h2>
+        <p className="mt-1 text-[13px] text-slate-500">{t('Changes here are saved to the database. The PDF already emailed to the patient is not re-sent.')}</p>
 
         <form onSubmit={submit} className="mt-4 space-y-4">
-          <Field label="Diagnosis" htmlFor="diagnosis">
+          <Field label={t('Diagnosis')} htmlFor="diagnosis">
             <Input id="diagnosis" required value={form.diagnosis} onChange={(event) => setForm((current) => ({ ...current, diagnosis: event.target.value }))} />
           </Field>
-          <Field label="Notes" htmlFor="notes">
+          <Field label={t('Notes')} htmlFor="notes">
             <Textarea
               id="notes"
               required
@@ -135,14 +133,14 @@ export default function DoctorRecordDetailPage() {
               className="min-h-[120px]"
             />
           </Field>
-          <Field label="Medications" htmlFor="medications" hint="One per line.">
+          <Field label={t('Medications')} htmlFor="medications" hint={t('One per line.')}>
             <Textarea
               id="medications"
               value={form.medications}
               onChange={(event) => setForm((current) => ({ ...current, medications: event.target.value }))}
             />
           </Field>
-          <Field label="Requested tests" htmlFor="tests" hint="One per line.">
+          <Field label={t('Requested tests')} htmlFor="tests" hint={t('One per line.')}>
             <Textarea
               id="tests"
               value={form.requestedTests}
@@ -153,9 +151,7 @@ export default function DoctorRecordDetailPage() {
           {notice ? <Alert tone="success">{notice}</Alert> : null}
           <ErrorNote error={formError} />
 
-          <Button type="submit" loading={busy} icon={<Save className="h-4 w-4" />}>
-            Save changes
-          </Button>
+          <Button type="submit" loading={busy} icon={<Save className="h-4 w-4" />}>{t('Save changes')}</Button>
         </form>
       </Card>
     </div>

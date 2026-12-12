@@ -8,8 +8,10 @@ import { Avatar, Card, PageHeader } from '@/components/ui/surface';
 import { useAuth } from '@/lib/auth';
 import { adminProfile, deleteCoverPicture, deleteProfilePicture, uploadCoverPicture, uploadProfilePicture } from '@/lib/endpoints';
 import { useApi } from '@/lib/useApi';
+import { useT } from '@/i18n';
 
 export default function AdminProfilePage() {
+  const t = useT();
   const { session } = useAuth();
   const [images, setImages] = useState<{ profile: string | null; cover: string | null }>({ profile: null, cover: null });
   const [busy, setBusy] = useState<'profile' | 'cover' | null>(null);
@@ -42,7 +44,7 @@ export default function AdminProfilePage() {
         ...current,
         [kind]: kind === 'profile' ? (payload?.profileImageUrl ?? null) : (payload?.coverImageUrl ?? null),
       }));
-      setNotice(kind === 'profile' ? 'Profile picture updated.' : 'Cover picture updated.');
+      setNotice(kind === 'profile' ? t('Profile picture updated.') : t('Cover picture updated.'));
     } catch (err) {
       setError(err);
     } finally {
@@ -58,7 +60,7 @@ export default function AdminProfilePage() {
       if (kind === 'profile') await deleteProfilePicture('admin');
       else await deleteCoverPicture('admin');
       setImages((current) => ({ ...current, [kind]: null }));
-      setNotice('Picture removed.');
+      setNotice(t('Picture removed.'));
     } catch (err) {
       setError(err);
     } finally {
@@ -68,11 +70,11 @@ export default function AdminProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader eyebrow="Account" title="Administrator" description="Clinic staff account used to review bookings and manage doctors." />
+      <PageHeader eyebrow={t('Account')} title={t('Administrator')} description={t('Clinic staff account used to review bookings and manage doctors.')} />
 
       <Card className="overflow-hidden">
         <div className="h-24 bg-gradient-to-r from-panel to-brand-800">
-          {images.cover ? <img src={images.cover} alt="Cover" className="h-full w-full object-cover" /> : null}
+          {images.cover ? <img src={images.cover} alt={t('Cover')} className="h-full w-full object-cover" /> : null}
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4 px-5 pb-5">
           <div className="-mt-8 flex items-end gap-4">
@@ -103,27 +105,21 @@ export default function AdminProfilePage() {
               loading={busy === 'profile'}
               onClick={() => profileInput.current?.click()}
               icon={<Camera className="h-3.5 w-3.5" />}
-            >
-              Profile photo
-            </Button>
+            >{t('Profile photo')}</Button>
             <Button
               variant="secondary"
               size="sm"
               loading={busy === 'cover'}
               onClick={() => coverInput.current?.click()}
               icon={<ImagePlus className="h-3.5 w-3.5" />}
-            >
-              Cover photo
-            </Button>
+            >{t('Cover photo')}</Button>
             <Button
               variant="ghost"
               size="sm"
               disabled={busy !== null}
               onClick={() => remove('profile')}
               icon={<Trash2 className="h-3.5 w-3.5" />}
-            >
-              Remove
-            </Button>
+            >{t('Remove')}</Button>
           </div>
         </div>
         {notice ? (
@@ -138,10 +134,7 @@ export default function AdminProfilePage() {
         ) : null}
       </Card>
 
-      <Alert tone="info" className="mt-4" title="What the API allows">
-        Admin accounts can only change their pictures. There is no endpoint for editing an admin name, phone or password, so those fields are
-        not shown here.
-      </Alert>
+      <Alert tone="info" className="mt-4" title={t('What the API allows')}>{t('Admin accounts can only change their pictures. There is no endpoint for editing an admin name, phone or password, so those fields are not shown here.')}</Alert>
     </div>
   );
 }

@@ -13,8 +13,10 @@ import { useApi } from '@/lib/useApi';
 import { myAppointments, uploadAppointmentFiles } from '@/lib/endpoints';
 import { formatDateTime } from '@/lib/format';
 import { ACCEPTED_IMAGE_TYPES, FILE_TYPES, MAX_FILES_PER_UPLOAD } from '@/lib/constants';
+import { useT } from '@/i18n';
 
 export default function AppointmentFilesPage() {
+  const t = useT();
   const params = useParams<{ id: string }>();
   const appointmentId = Number(params?.id);
 
@@ -32,7 +34,7 @@ export default function AppointmentFilesPage() {
     const picked = Array.from(event.target.files ?? []);
     setFormError(null);
     if (picked.length > MAX_FILES_PER_UPLOAD) {
-      setFormError(new Error(`You can attach at most ${MAX_FILES_PER_UPLOAD} images per upload.`));
+      setFormError(new Error(t('You can attach at most {n} images per upload.', { n: MAX_FILES_PER_UPLOAD })));
       setFiles(picked.slice(0, MAX_FILES_PER_UPLOAD));
       return;
     }
@@ -42,7 +44,7 @@ export default function AppointmentFilesPage() {
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (files.length === 0) {
-      setFormError(new Error('Choose at least one image first.'));
+      setFormError(new Error(t('Choose at least one image first.')));
       return;
     }
     setSubmitting(true);
@@ -64,11 +66,9 @@ export default function AppointmentFilesPage() {
   if (!appointment) {
     return (
       <Card className="p-8 text-center">
-        <p className="text-[14px] font-semibold text-ink">Appointment not found</p>
-        <p className="mt-1 text-[13px] text-slate-500">It may have been cancelled.</p>
-        <Link href="/app/appointments" className="btn-secondary btn-sm mt-4">
-          Back to appointments
-        </Link>
+        <p className="text-[14px] font-semibold text-ink">{t('Appointment not found')}</p>
+        <p className="mt-1 text-[13px] text-slate-500">{t('It may have been cancelled.')}</p>
+        <Link href="/app/appointments" className="btn-secondary btn-sm mt-4">{t('Back to appointments')}</Link>
       </Card>
     );
   }
@@ -79,21 +79,19 @@ export default function AppointmentFilesPage() {
         href="/app/appointments"
         className="mb-5 inline-flex items-center gap-1.5 text-[13px] font-medium text-slate-500 hover:text-brand-700"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        All appointments
-      </Link>
+        <ArrowLeft className="rtl-flip h-3.5 w-3.5" />{t('All appointments')}</Link>
 
       <PageHeader
-        eyebrow={`Appointment #APT-${appointment.id}`}
-        title="Attach images to this visit"
-        description="X-rays, lab results and scans go straight to the doctor's view of the appointment."
+        eyebrow={t('Appointment #APT-{id}', { id: appointment.id })}
+        title={t('Attach images to this visit')}
+        description={t("X-rays, lab results and scans go straight to the doctor's view of the appointment.")}
       />
 
       <Card className="mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
         <div>
           <p className="text-[13px] font-semibold text-ink">{formatDateTime(appointment.dateTime)}</p>
           <p className="text-[12px] text-slate-500">
-            {appointment.appointmenttype === 'video' ? 'Video visit' : 'In person'} · Doctor #{appointment.doctor_id}
+            {appointment.appointmenttype === 'video' ? t('Video visit') : t('In person')}{t(' · Doctor #{id}', { id: appointment.doctor_id })}
           </p>
         </div>
         <AppointmentStatusBadge status={appointment.appointmentStatus} />
@@ -101,26 +99,26 @@ export default function AppointmentFilesPage() {
 
       <Card className="p-6">
         <form onSubmit={submit} className="space-y-4">
-          <Field label="File type" htmlFor="fileType" hint="Tell the doctor what the images are.">
+          <Field label={t('File type')} htmlFor="fileType" hint={t('Tell the doctor what the images are.')}>
             <Select id="fileType" value={fileType} onChange={(event) => setFileType(event.target.value)}>
               {FILE_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {t(type)}
                 </option>
               ))}
             </Select>
           </Field>
 
-          <Field label="Images" htmlFor="files" hint="Up to 5 files per upload. The API accepts JPEG images only.">
+          <Field label={t('Images')} htmlFor="files" hint={t('Up to 5 files per upload. The API accepts JPEG images only.')}>
             <label
               htmlFor="files"
               className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-8 text-center transition hover:border-brand-400 hover:bg-brand-50/40"
             >
               <UploadCloud className="h-6 w-6 text-slate-400" />
               <span className="text-[13px] font-semibold text-ink">
-                {files.length ? `${files.length} file${files.length === 1 ? '' : 's'} selected` : 'Choose images'}
+                {files.length ? t('{n} files selected', { n: files.length }) : 'Choose images'}
               </span>
-              <span className="text-[12px] text-slate-500">JPEG, up to 5 at a time</span>
+              <span className="text-[12px] text-slate-500">{t('JPEG, up to 5 at a time')}</span>
               <input id="files" type="file" multiple accept={ACCEPTED_IMAGE_TYPES} className="hidden" onChange={onPick} />
             </label>
           </Field>
@@ -136,30 +134,23 @@ export default function AppointmentFilesPage() {
                     <Paperclip className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                     <span className="truncate">{file.name}</span>
                   </span>
-                  <span className="shrink-0 text-slate-400">{Math.round(file.size / 1024)} KB</span>
+                  <span className="shrink-0 text-slate-400">{t('{n} KB', { n: Math.round(file.size / 1024) })}</span>
                 </li>
               ))}
             </ul>
           ) : null}
 
           {uploaded > 0 ? (
-            <Alert tone="success" title={`${uploaded} file${uploaded === 1 ? '' : 's'} uploaded`}>
-              The doctor will see them attached to this appointment.
-            </Alert>
+            <Alert tone="success" title={t('{n} files uploaded', { n: uploaded })}>{t('The doctor will see them attached to this appointment.')}</Alert>
           ) : null}
 
           <ErrorNote error={formError} />
 
-          <Button type="submit" loading={submitting} disabled={files.length === 0}>
-            Upload images
-          </Button>
+          <Button type="submit" loading={submitting} disabled={files.length === 0}>{t('Upload images')}</Button>
         </form>
       </Card>
 
-      <Alert tone="info" className="mt-4" title="Why nothing is listed here">
-        The API has no endpoint that lists a patient's uploaded files, so this page cannot show them again. The doctor sees them in the day
-        view of the appointment.
-      </Alert>
+      <Alert tone="info" className="mt-4" title={t('Why nothing is listed here')}>{t("The API has no endpoint that lists a patient's uploaded files, so this page cannot show them again. The doctor sees them in the day view of the appointment.")}</Alert>
     </div>
   );
 }
