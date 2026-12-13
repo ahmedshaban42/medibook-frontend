@@ -28,7 +28,10 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-slate-100 py-4">
-      <p className="shell text-[12px] text-slate-400">{t('MediBook · demo project for portfolio purposes only. Please do not enter real medical or personal data. Not a substitute for professional medical advice.')}</p>
+        <div className="shell flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[12px] text-slate-400">
+          <p>{t('MediBook · demo project for portfolio purposes only. Please do not enter real medical or personal data. Not a substitute for professional medical advice.')}</p>
+          <Link href="/privacy" className="text-slate-500 hover:text-brand-700">{t('Privacy')}</Link>
+        </div>
       </div>
     </footer>
   );

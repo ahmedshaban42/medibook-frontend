@@ -780,4 +780,8 @@ export const AR: Record<string, string> = {
   'No slots are left today. Pick another day.': 'مفيش مواعيد فاضلة النهاردة. اختار يوم تاني.',
   'That time has already passed. Pick a later slot.': 'الوقت ده عدّى خلاص. اختار معاد بعد كده.',
 
+
+  'Privacy': 'الخصوصية',
+  'The project': 'المشروع',
+
 };
