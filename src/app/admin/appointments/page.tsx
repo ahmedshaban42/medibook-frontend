@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import { CalendarDays, Check, Search, X } from 'lucide-react';
+import { CalendarDays, Check, RotateCcw, Search, X } from 'lucide-react';
 import { AppointmentStatusBadge } from '@/components/appointments/status-badge';
 import { Alert, EmptyState, ErrorNote, LoadFailure, SkeletonRows } from '@/components/ui/feedback';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import {
   adminDayAppointments,
   findAppointmentsByDoctorEmail,
   findAppointmentsByPatientEmail,
+  reopenAppointment,
   reviewBooking,
 } from '@/lib/endpoints';
 import { formatDateTime, formatTime, toDateInputValue } from '@/lib/format';
@@ -32,6 +33,10 @@ export default function AdminAppointmentsPage() {
   const [decision, setDecision] = useState<{ appointment: DayAppointment; states: 'confirmed' | 'canceld' } | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const [reopenTarget, setReopenTarget] = useState<DayAppointment | null>(null);
+  const [reopenBusy, setReopenBusy] = useState(false);
+  const [reopenError, setReopenError] = useState<unknown>(null);
 
   const [lookupKind, setLookupKind] = useState<'doctor' | 'patient'>('doctor');
   const [lookupEmail, setLookupEmail] = useState('');
@@ -75,6 +80,27 @@ export default function AdminAppointmentsPage() {
       setActionError(err);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const openReopen = (appointment: DayAppointment) => {
+    setReopenError(null);
+    setReopenTarget(appointment);
+  };
+
+  const submitReopen = async () => {
+    if (!reopenTarget) return;
+    setReopenBusy(true);
+    setReopenError(null);
+    try {
+      await reopenAppointment(reopenTarget.id);
+      setNotice(t('Appointment #APT-{id} reopened. The patient was emailed.', { id: reopenTarget.id }));
+      setReopenTarget(null);
+      reload();
+    } catch (err) {
+      setReopenError(err);
+    } finally {
+      setReopenBusy(false);
     }
   };
 
@@ -166,7 +192,12 @@ export default function AdminAppointmentsPage() {
                     <td>
                       <div className="flex justify-end gap-2">
                         {appointment.appointmentStatus === 'completed' ? (
-                          <span className="text-[12px] text-slate-400">{t('Completed')}</span>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => openReopen(appointment)}
+                            icon={<RotateCcw className="h-3.5 w-3.5" />}
+                          >{t('Reopen')}</Button>
                         ) : appointment.appointmentStatus === 'confirmed' ? (
                           <span className="text-[12px] text-slate-400">{t('Already confirmed')}</span>
                         ) : (
@@ -291,6 +322,30 @@ export default function AdminAppointmentsPage() {
             {decision?.states === 'confirmed'
               ? t('The patient receives a confirmation email with the date, doctor and specialty.')
               : t('The patient receives a cancellation email that includes this reason.')}
+          </p>
+        </div>
+      </Modal>
+
+      <Modal
+        open={Boolean(reopenTarget)}
+        onClose={() => setReopenTarget(null)}
+        title={t('Reopen this appointment?')}
+        description={
+          reopenTarget
+            ? t('#APT-{id}', { id: reopenTarget.id }) + ' · ' + formatDateTime(reopenTarget.dateTime)
+            : undefined
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setReopenTarget(null)}>{t('Close')}</Button>
+            <Button onClick={submitReopen} loading={reopenBusy}>{t('Reopen appointment')}</Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <ErrorNote error={reopenError} />
+          <p className="text-[13px] text-slate-600">
+            {t('Reopening puts it back to confirmed and emails the patient a fresh confirmation. Use it when a visit was closed by mistake.')}
           </p>
         </div>
       </Modal>

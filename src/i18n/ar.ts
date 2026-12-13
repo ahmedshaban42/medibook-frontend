@@ -755,4 +755,12 @@ export const AR: Record<string, string> = {
     
   'Could not load reviews. Refresh the page to try again.': 'التقييمات ما اتحملتش. حدّث الصفحة وحاول تاني.',
 
+
+  'Reopen': 'إعادة فتح',
+  'Reopen this appointment?': 'تفتح الموعد ده تاني؟',
+  'Reopen appointment': 'إعادة فتح الموعد',
+  'Reopening puts it back to confirmed and emails the patient a fresh confirmation. Use it when a visit was closed by mistake.':
+    'إعادة الفتح بترجّع الموعد «مؤكد» وتبعت للمريض تأكيد جديد. استخدمها لما الزيارة تتقفل بالغلط.',
+  'Appointment #APT-{id} reopened. The patient was emailed.': 'الموعد #APT-{id} اتفتح تاني، والمريض اتبعتله إيميل.',
+
 };

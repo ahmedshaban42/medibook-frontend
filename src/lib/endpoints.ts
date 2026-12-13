@@ -268,6 +268,14 @@ export function reviewBooking(appointmentId: number | string, states: 'confirmed
   });
 }
 
+/** PATCH /admin/reopen-appointment/:appointmentId (admin) — only a completed appointment can be reopened. */
+export function reopenAppointment(appointmentId: number | string) {
+  return apiRequest<{ message: string; appointment: { id: number; appointmentStatus: string } }>(
+    `/admin/reopen-appointment/${appointmentId}`,
+    { method: 'PATCH', auth: true },
+  );
+}
+
 /** GET /admin/findAppointmentDoctor?email= (admin) */
 export function findAppointmentsByDoctorEmail(email: string) {
   return apiRequest<{
