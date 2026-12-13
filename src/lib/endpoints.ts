@@ -392,6 +392,14 @@ export function adminMedicalRecords(filters: { MedicalHistory_id?: string; docto
   });
 }
 
+/** DELETE /MedicalHistory/delete-medical-history/:id (admin) — soft delete; the row stays in the database. */
+export function deleteMedicalRecord(recordId: number | string) {
+  return apiRequest<{ message: string; id: number }>(`/MedicalHistory/delete-medical-history/${recordId}`, {
+    method: 'DELETE',
+    auth: true,
+  });
+}
+
 /** PUT /MedicalHistory/update-medical-history/:MedicalHistoryid (doctor) */
 export function updateMedicalRecord(id: number | string, payload: Partial<MedicalRecordPayload>) {
   return apiRequest<{ message: string; data: MedicalRecord }>(`/MedicalHistory/update-medical-history/${id}`, {

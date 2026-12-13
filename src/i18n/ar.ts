@@ -763,4 +763,12 @@ export const AR: Record<string, string> = {
     'إعادة الفتح بترجّع الموعد «مؤكد» وتبعت للمريض تأكيد جديد. استخدمها لما الزيارة تتقفل بالغلط.',
   'Appointment #APT-{id} reopened. The patient was emailed.': 'الموعد #APT-{id} اتفتح تاني، والمريض اتبعتله إيميل.',
 
+
+  'Actions': 'إجراءات',
+  'Delete this record?': 'تحذف السجل ده؟',
+  'Delete record': 'حذف السجل',
+  'The record disappears from the patient and doctor views. The row stays in the database marked as deleted, so it can be restored with SQL.':
+    'السجل بيختفي من واجهة المريض والدكتور، لكن الصف بيفضل في الداتابيز معلّم كمحذوف وينفع يترجع بـ SQL.',
+  'Record #{id} deleted. It no longer appears in the patient or doctor views.': 'السجل #{id} اتحذف، ومش هيظهر تاني عند المريض ولا الدكتور.',
+
 };
