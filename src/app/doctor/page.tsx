@@ -37,6 +37,7 @@ export default function DoctorDashboard() {
 
   const confirmed = appointments.filter((item) => item.appointmentStatus === 'confirmed').length;
   const completed = appointments.filter((item) => item.appointmentStatus === 'completed').length;
+  const recordsToday = records.filter((record) => record.createdAt && toDateInputValue(new Date(record.createdAt)) === today).length;
   const firstName = (session?.name ?? t('Doctor')).split(' ')[0];
 
   return (
@@ -61,7 +62,7 @@ export default function DoctorDashboard() {
             <Stat label={t('Today')} value={appointments.length} hint={t('appointments')} icon={<CalendarDays className="h-4 w-4" />} />
             <Stat label={t('Confirmed')} value={confirmed} hint={t('ready to be seen')} icon={<Stethoscope className="h-4 w-4" />} />
             <Stat label={t('Completed')} value={completed} hint={t('closed today')} icon={<ClipboardList className="h-4 w-4" />} />
-            <Stat label={t('Records written')} value={records.length} hint={t('all time')} icon={<FileText className="h-4 w-4" />} />
+            <Stat label={t('Records written')} value={recordsToday} hint={t('today')} icon={<FileText className="h-4 w-4" />} />
           </div>
 
           <Card className="overflow-hidden">

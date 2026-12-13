@@ -72,6 +72,7 @@ export interface MedicalRecord {
   diagnosis: string;
   medications: string[] | string | null;
   requestedTests: string[] | string | null;
+  createdAt?: string;
   patientData?: {
     id: number;
     patientName: string;
