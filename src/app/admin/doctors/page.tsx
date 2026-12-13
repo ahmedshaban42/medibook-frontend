@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Field, Input, Select } from '@/components/ui/form';
 import { Avatar, Card, PageHeader, Stars } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
-import { confirmDoctorAccount, createDoctorAccount, listPublicDoctors } from '@/lib/endpoints';
+import { confirmDoctorAccount, createDoctorAccount, listAdminDoctors, setDoctorStatus } from '@/lib/endpoints';
 import { SPECIALIZATIONS } from '@/lib/constants';
 import type { Gender } from '@/lib/types';
 import { useT } from '@/i18n';
@@ -16,9 +16,27 @@ const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*])[A-Za-z\d@$!%
 
 export default function AdminDoctorsPage() {
   const t = useT();
-  const fetcher = useCallback(() => listPublicDoctors(), []);
+  const fetcher = useCallback(() => listAdminDoctors(), []);
   const { data, error, loading, reload } = useApi(fetcher);
-  const doctors = data?.doctor ?? [];
+  const doctors = data?.doctors ?? [];
+  const [statusBusy, setStatusBusy] = useState<number | null>(null);
+  const [statusError, setStatusError] = useState<unknown>(null);
+  const [statusOverrides, setStatusOverrides] = useState<Record<number, boolean>>({});
+
+  const toggleDoctorStatus = async (doctorId: number, name: string, isActive: boolean) => {
+    if (statusBusy !== null) return;
+    if (!isActive && !window.confirm(t('Deactivate {name}? They will lose access and patients will no longer be able to book them.', { name }))) return;
+    setStatusError(null);
+    setStatusBusy(doctorId);
+    try {
+      const { doctor } = await setDoctorStatus(doctorId, isActive);
+      setStatusOverrides((current) => ({ ...current, [doctor.id]: doctor.isActive }));
+    } catch (error) {
+      setStatusError(error);
+    } finally {
+      setStatusBusy(null);
+    }
+  };
 
   const [form, setForm] = useState({
     doctorName: '',
@@ -207,8 +225,12 @@ export default function AdminDoctorsPage() {
         ) : doctors.length === 0 ? (
           <p className="px-5 py-8 text-center text-[13px] text-slate-500">{t('No doctor accounts yet.')}</p>
         ) : (
+          <>
+          {statusError ? <div className="px-5 pt-4"><ErrorNote error={statusError} /></div> : null}
           <ul className="divide-y divide-slate-100">
-            {doctors.map((doctor) => (
+            {doctors.map((doctor) => {
+              const isActive = statusOverrides[doctor.id] ?? doctor.isActive;
+              return (
               <li key={doctor.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar src={doctor.profileImage} name={doctor.doctorName} size={36} />
@@ -222,10 +244,23 @@ export default function AdminDoctorsPage() {
                 <div className="flex items-center gap-4 text-[12px] text-slate-500">
                   <span>{t('{n} yrs', { n: doctor.experienceYears })}</span>
                   <Stars value={doctor.averageRating} />
+                  <span>{t(isActive ? 'Doctor active' : 'Doctor inactive')}</span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isActive ? 'danger' : 'secondary'}
+                    loading={statusBusy === doctor.id}
+                    disabled={statusBusy !== null}
+                    onClick={() => toggleDoctorStatus(doctor.id, doctor.doctorName, !isActive)}
+                  >
+                    {t(isActive ? 'Deactivate doctor' : 'Reactivate doctor')}
+                  </Button>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
+          </>
         )}
       </Card>
     </div>

@@ -3,6 +3,14 @@
  * Anything missing here falls back to the English key, so a gap never shows a raw key.
  */
 export const AR: Record<string, string> = {
+  'Doctor active': 'حساب شغّال',
+  'Doctor inactive': 'حساب موقوف',
+  'Deactivate doctor': 'إيقاف حساب الدكتور',
+  'Reactivate doctor': 'إعادة تفعيل حساب الدكتور',
+  'Deactivate {name}? They will lose access and patients will no longer be able to book them.':
+    'توقف حساب {name}؟ الدكتور مش هيقدر يدخل والمرضى مش هيقدروا يحجزوا معاه.',
+  'Doctor account is inactive. Contact the clinic administrator.': 'حساب الدكتور موقوف. تواصل مع إدارة العيادة.',
+  'This doctor is no longer available for booking.': 'الحجز مع الدكتور ده مش متاح دلوقتي.',
   // ---- actions and navigation ----
   'Sign in': 'تسجيل الدخول',
   'Sign up': 'إنشاء حساب',

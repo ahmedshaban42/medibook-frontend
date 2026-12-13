@@ -245,6 +245,16 @@ export function createDoctorAccount(payload: CreateDoctorPayload) {
 }
 
 /** POST /admin/confirm-doctor-account (admin) */
+export function listAdminDoctors() {
+  return apiRequest<{ doctors: (Doctor & { isActive: boolean })[] }>('/admin/doctors', { auth: true });
+}
+
+export function setDoctorStatus(doctorId: number, isActive: boolean) {
+  return apiRequest<{ doctor: { id: number; isActive: boolean } }>(`/admin/doctor-status/${doctorId}`, {
+    method: 'PATCH', auth: true, body: { isActive },
+  });
+}
+
 export function confirmDoctorAccount(email: string, otp: string) {
   return apiRequest<{ message: string }>('/admin/confirm-doctor-account', { method: 'POST', auth: true, body: { email, otp } });
 }
