@@ -154,7 +154,7 @@ export default function BookAppointmentPage() {
                   onChange={(event) => setDate(event.target.value)}
                 />
               </Field>
-              <Field label={t('Time')} htmlFor="time" hint={t('Slots run 8:00 AM to 7:30 PM, every 30 minutes.')}>
+              <Field label={t('Time')} htmlFor="time" hint={t('The hours below use your selected timezone. Pick a time that falls between 8:00 AM and 7:30 PM in Cairo.') }>
                 <Select id="time" value={time} onChange={(event) => setTime(event.target.value)}>
                   {SLOTS.map((slot) => (
                     <option key={slot} value={slot}>
@@ -241,7 +241,7 @@ export default function BookAppointmentPage() {
             </ul>
           </Alert>
 
-          <Alert tone="warning" title={t('One booking per doctor')}>{t('The API keeps a single appointment per patient and doctor pair. To move an existing visit, use reschedule instead of booking again.')}</Alert>
+          <Alert tone="warning" title={t('One booking per doctor per day')}>{t('You can book the same doctor once per day, Cairo time. To move an existing appointment, reschedule it instead.')}</Alert>
         </div>
       </div>
     </div>

@@ -738,4 +738,11 @@ export const AR: Record<string, string> = {
   'No diagnosis recorded': 'مفيش تشخيص مسجل',
 
   'Visit record': 'سجل الزيارة',
+  'One booking per doctor per day': 'حجز واحد لكل دكتور في اليوم',
+  'You can book the same doctor once per day, Cairo time. To move an existing appointment, reschedule it instead.':
+    'تقدر تحجز مع نفس الدكتور مرة واحدة في اليوم بتوقيت القاهرة. لو عايز تنقل موعد موجود، استخدم إعادة الجدولة.',
+    
+  'The hours below use your selected timezone. Pick a time that falls between 8:00 AM and 7:30 PM in Cairo.':
+    'الساعات اللي تحت حسب المنطقة الزمنية اللي اخترتها. اختار معاد يوافق من ٨ الصبح لـ٧:٣٠ بالليل بتوقيت القاهرة.',
+
 };
