@@ -774,4 +774,10 @@ export const AR: Record<string, string> = {
 
   'The prescription came back empty. Try again in a moment.': 'ملف الروشتة رجع فاضي. جرّب تاني بعد لحظة.',
 
+
+  'Today or later, Cairo time.': 'من النهاردة وطالع، بتوقيت القاهرة.',
+  '{time} (passed)': '{time} (عدّى)',
+  'No slots are left today. Pick another day.': 'مفيش مواعيد فاضلة النهاردة. اختار يوم تاني.',
+  'That time has already passed. Pick a later slot.': 'الوقت ده عدّى خلاص. اختار معاد بعد كده.',
+
 };

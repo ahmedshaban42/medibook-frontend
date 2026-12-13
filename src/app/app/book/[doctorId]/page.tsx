@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarCheck2, CheckCircle2, Clock, Globe2, Video } from 'lucide-react';
 import { Alert, ErrorNote, LoadFailure, SkeletonRows } from '@/components/ui/feedback';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Field, Input, Select } from '@/components/ui/form';
 import { Avatar, Card, PageHeader, Stars } from '@/components/ui/surface';
 import { useApi } from '@/lib/useApi';
 import { bookAppointment, listDoctorsForPatient } from '@/lib/endpoints';
-import { addDays, formatDate, localTimeZone, toApiDateTime, toDateInputValue } from '@/lib/format';
+import { cairoDateInputValue, formatDate, localTimeZone, shiftDateInputValue, toApiDateTime, zonedDateTimeToDate } from '@/lib/format';
 import { BOOKING_CLOSE_HOUR, BOOKING_OPEN_HOUR } from '@/lib/constants';
 import type { AppointmentKind } from '@/lib/types';
 import { useT } from '@/i18n';
@@ -45,8 +45,8 @@ export default function BookAppointmentPage() {
   const { data, error, loading, reload } = useApi(fetcher);
   const doctor = (data?.doctors ?? []).find((item) => item.id === doctorId) ?? null;
 
-  const tomorrow = useMemo(() => addDays(new Date(), 1), []);
-  const [date, setDate] = useState(toDateInputValue(tomorrow));
+  const [now, setNow] = useState(() => Date.now());
+  const [date, setDate] = useState(() => shiftDateInputValue(cairoDateInputValue(), 1));
   const [time, setTime] = useState('10:00');
   const [zone, setZone] = useState(localTimeZone());
   const [kind, setKind] = useState<AppointmentKind>('in_person');
@@ -54,8 +54,30 @@ export default function BookAppointmentPage() {
   const [formError, setFormError] = useState<unknown>(null);
   const [result, setResult] = useState<{ localTime: string; cairoTime: string; zoomLink?: string | null } | null>(null);
 
+  // The clinic day is Cairo's, so the earliest bookable date is Cairo's today, not the visitor's.
+  const cairoToday = cairoDateInputValue(new Date(now));
+
+  const pastSlots = useMemo(
+    () => new Set(SLOTS.filter((slot) => zonedDateTimeToDate(date, slot, zone).getTime() <= now)),
+    [date, zone, now],
+  );
+  const firstOpenSlot = SLOTS.find((slot) => !pastSlots.has(slot));
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (pastSlots.has(time) && firstOpenSlot) setTime(firstOpenSlot);
+  }, [pastSlots, time, firstOpenSlot]);
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (pastSlots.has(time)) {
+      setFormError(new Error(t('That time has already passed. Pick a later slot.')));
+      return;
+    }
     setSubmitting(true);
     setFormError(null);
     try {
@@ -144,12 +166,12 @@ export default function BookAppointmentPage() {
         <Card className="p-6">
           <form onSubmit={submit} className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t('Date')} htmlFor="date" hint={t('Future dates only.')}>
+              <Field label={t('Date')} htmlFor="date" hint={t('Today or later, Cairo time.')}>
                 <Input
                   id="date"
                   type="date"
                   required
-                  min={toDateInputValue(tomorrow)}
+                  min={cairoToday}
                   value={date}
                   onChange={(event) => setDate(event.target.value)}
                 />
@@ -157,13 +179,17 @@ export default function BookAppointmentPage() {
               <Field label={t('Time')} htmlFor="time" hint={t('The hours below use your selected timezone. Pick a time that falls between 8:00 AM and 7:30 PM in Cairo.') }>
                 <Select id="time" value={time} onChange={(event) => setTime(event.target.value)}>
                   {SLOTS.map((slot) => (
-                    <option key={slot} value={slot}>
-                      {slot}
+                    <option key={slot} value={slot} disabled={pastSlots.has(slot)}>
+                      {pastSlots.has(slot) ? t('{time} (passed)', { time: slot }) : slot}
                     </option>
                   ))}
                 </Select>
               </Field>
             </div>
+
+            {firstOpenSlot ? null : (
+              <Alert tone="warning">{t('No slots are left today. Pick another day.')}</Alert>
+            )}
 
             <Field label={t('Your timezone')} htmlFor="zone" hint={t('The clinic stores the appointment in Cairo time; you see it in yours.')}>
               <Select id="zone" value={zone} onChange={(event) => setZone(event.target.value)}>
@@ -210,7 +236,7 @@ export default function BookAppointmentPage() {
             <ErrorNote error={formError} />
 
             <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-              <Button type="submit" loading={submitting} icon={<CalendarCheck2 className="h-4 w-4" />}>{t('Request appointment')}</Button>
+              <Button type="submit" loading={submitting} disabled={pastSlots.has(time)} icon={<CalendarCheck2 className="h-4 w-4" />}>{t('Request appointment')}</Button>
               <p className="text-[12px] text-slate-500">
                 {formatDate(date)} · {time} · {zone}
               </p>

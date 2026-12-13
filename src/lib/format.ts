@@ -95,6 +95,43 @@ export function toDateInputValue(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** Today's date in Cairo as a yyyy-MM-dd input value, whatever zone the visitor is in. */
+export function cairoDateInputValue(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: CAIRO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
+
+/** Moves a yyyy-MM-dd input value by whole days without going through a timezone. */
+export function shiftDateInputValue(value: string, days: number): string {
+  const [year, month, day] = value.split('-').map(Number);
+  const shifted = new Date(Date.UTC(year, month - 1, day));
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}-${String(shifted.getUTCDate()).padStart(2, '0')}`;
+}
+
+function zoneOffsetMinutes(at: Date, zone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone,
+    hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  }).formatToParts(at);
+  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+  const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour') % 24, get('minute'), get('second'));
+  return (asUtc - at.getTime()) / 60000;
+}
+
+/** The exact instant of a wall-clock date and time in the given IANA zone. */
+export function zonedDateTimeToDate(dateValue: string, timeValue: string, zone: string): Date {
+  const [year, month, day] = dateValue.split('-').map(Number);
+  const [hour, minute] = timeValue.split(':').map(Number);
+  const asUtc = Date.UTC(year, month - 1, day, hour, minute);
+  return new Date(asUtc - zoneOffsetMinutes(new Date(asUtc), zone) * 60000);
+}
+
 export function addDays(date: Date, days: number): Date {
   const copy = new Date(date);
   copy.setDate(copy.getDate() + days);
