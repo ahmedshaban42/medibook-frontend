@@ -744,5 +744,7 @@ export const AR: Record<string, string> = {
     
   'The hours below use your selected timezone. Pick a time that falls between 8:00 AM and 7:30 PM in Cairo.':
     'الساعات اللي تحت حسب المنطقة الزمنية اللي اخترتها. اختار معاد يوافق من ٨ الصبح لـ٧:٣٠ بالليل بتوقيت القاهرة.',
+    
+  'Could not load reviews. Refresh the page to try again.': 'التقييمات ما اتحملتش. حدّث الصفحة وحاول تاني.',
 
 };

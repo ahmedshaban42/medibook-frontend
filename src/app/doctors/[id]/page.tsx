@@ -31,15 +31,16 @@ export default function PublicDoctorProfilePage() {
     if (!doctorId) return;
     let cancelled = false;
     setRatingsLoading(true);
+    setRatingsNote(null);
     doctorRatings(doctorId)
       .then((result) => {
         if (!cancelled) setRatings(result.rating ?? []);
       })
       .catch(() => {
-        // The API answers 400 "This doctor has no ratings yet" — an empty list, not an error.
+        // The API returns 200 with an empty list when the doctor has no reviews.
         if (!cancelled) {
           setRatings([]);
-          setRatingsNote(t('No patient has rated this doctor yet.'));
+          setRatingsNote('Could not load reviews. Refresh the page to try again.');
         }
       })
       .finally(() => {
@@ -107,13 +108,13 @@ export default function PublicDoctorProfilePage() {
                 <Card className="p-6">
                   <div className="flex items-center justify-between">
                     <h2 className="text-[15px] font-semibold">{t('Patient reviews')}</h2>
-                    <span className="text-[12px] text-slate-500">{t('{n} total', { n: ratings.length })}</span>
+                    {!ratingsLoading && !ratingsNote && <span className="text-[12px] text-slate-500">{t('{n} total', { n: ratings.length })}</span>}
                   </div>
 
                   {ratingsLoading ? (
                     <SkeletonRows rows={2} className="mt-4" />
                   ) : ratings.length === 0 ? (
-                    <p className="mt-4 text-[13px] text-slate-500">{ratingsNote ?? t('No reviews yet.')}</p>
+                    <p className="mt-4 text-[13px] text-slate-500">{t(ratingsNote ?? 'No reviews yet.')}</p>
                   ) : (
                     <ul className="mt-4 space-y-3">
                       {ratings.map((rating) => (
