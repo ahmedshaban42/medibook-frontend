@@ -31,14 +31,21 @@ export default function PatientRecordDetailPage() {
     setDownloadError(null);
     try {
       const blob = await prescriptionPdf(record.id);
+      if (!blob.size) {
+        setDownloadError(t('The prescription came back empty. Try again in a moment.'));
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
       link.download = `prescription-${record.appointmentData?.id ?? record.id}.pdf`;
+      link.rel = 'noopener';
+      link.style.display = 'none';
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      // Revoking straight after the click cancels the download in some browsers; keep the URL alive.
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     } catch (err) {
       setDownloadError(errorText(err));
     } finally {

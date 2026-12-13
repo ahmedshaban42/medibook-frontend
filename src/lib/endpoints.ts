@@ -377,7 +377,9 @@ export async function prescriptionPdf(recordId: number | string): Promise<Blob> 
     }
     throw new ApiError(message, response.status);
   }
-  return response.blob();
+  const blob = await response.blob();
+  // Some proxies strip the content type; without it the browser can refuse to save the file.
+  return blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
 }
 
 /** GET /MedicalHistory/admin-medical-history (admin) — 404 when the filter matches nothing. */
